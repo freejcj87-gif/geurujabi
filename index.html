@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>그루잡이 사주 주식 풀이</title>
+<meta name="description" content="생년월일시로 명식을 세우고, 재물을 다루는 기질과 기운이 맞는 업종, 종목과의 궁합을 전통 명리의 관점에서 풀어 봅니다. 오락용 풀이이며 투자 권유가 아닙니다.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#161c2d">
+<meta name="format-detection" content="telephone=no, date=no, address=no">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="그루잡이">
+<meta property="og:title" content="그루잡이 · 사주로 찾는 나의 주식">
+<meta property="og:description" content="생년월일시로 명식을 세우고, 재물을 다루는 기질과 기운이 맞는 업종, 종목과의 궁합을 풀어 봅니다. 오락용 풀이이며 투자 권유가 아닙니다.">
+<meta property="og:image" content="https://freejcj87-gif.github.io/geurujabi/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%274%27 y=%274%27 width=%2756%27 height=%2756%27 rx=%2711%27 fill=%27%231f6b5c%27/%3E%3Ctext x=%2732%27 y=%2746%27 font-size=%2740%27 font-weight=%27900%27 text-anchor=%27middle%27 fill=%27%23fff3e3%27 font-family=%27serif%27%3E%E6%A0%AA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Serif+KR:wght@700;900&family=Yeon+Sung&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="gr">
+<div class="sky" aria-hidden="true"></div>
+
+<header class="mast">
+  <a class="brand" href="./" id="brand" aria-label="그루잡이 처음으로">
+    <span class="brand-seal" aria-hidden="true">株</span>
+    <span class="brand-name">그루잡이</span>
+  </a>
+  <ol class="steps" id="steps" aria-label="진행 단계">
+    <li><button type="button" data-go="start" class="is-on" aria-current="step"><b>1</b><span>입력</span></button></li>
+    <li><button type="button" data-go="saju" disabled><b>2</b><span>사주</span></button></li>
+    <li><button type="button" data-go="stock" disabled><b>3</b><span>주식</span></button></li>
+  </ol>
+</header>
+
+<main class="stage" id="top">
+
+  <!-- 1단계: 생년월일 입력 -->
+  <section class="step" id="s-start" aria-label="사주 입력">
+    <figure class="scroll">
+      <span class="tassel" aria-hidden="true"></span>
+      <img src="assets/img/hero.jpg" srcset="assets/img/hero-800.jpg 800w, assets/img/hero.jpg 1400w" sizes="(max-width: 600px) 92vw, 520px" width="1400" height="1055" fetchpriority="high" alt="보름달 뜬 밤, 등불을 밝힌 기와지붕 전방에서 갓 쓴 호랑이 도사가 주판을 놓고 있고 곁에 장부와 엽전, 저울이 놓인 민화풍 그림">
+    </figure>
+
+    <div class="intro">
+      <h1>사주로 찾는 <em>나의 주식</em></h1>
+      <p class="lede">생년월일시로 명식을 세워 기본 사주부터 풀어 드립니다. 이어서 재물을 다루는 기질과 기운이 맞는 업종, 종목과의 궁합을 풀어 봅니다.</p>
+      <ul class="vows">
+        <li>절입 시각 기준 만세력</li>
+        <li>같은 사주에는 같은 풀이</li>
+        <li>투자 권유가 아닌 명리 풀이</li>
+      </ul>
+    </div>
+
+    <form class="paper form" id="gr-form" novalidate>
+      <div class="form-title">
+        <h2>사주 접수</h2>
+        <span>30초면 됩니다</span>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="f-name">이름<span class="opt">선택</span></label>
+          <input class="ctl" id="f-name" type="text" maxlength="10" autocomplete="off" enterkeyhint="done" placeholder="예: 김그루">
+        </div>
+        <div class="field" style="flex: 0 0 auto;">
+          <span class="label" id="l-gender">성별</span>
+          <div class="seg" role="radiogroup" aria-labelledby="l-gender">
+            <label><input type="radio" name="gender" id="f-gender-m" value="M" checked><span>남</span></label>
+            <label><input type="radio" name="gender" id="f-gender-f" value="F"><span>여</span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" id="l-birth">생년월일</span>
+        <div class="row tight">
+          <div class="seg" role="radiogroup" aria-label="달력 종류">
+            <label><input type="radio" name="calendar" id="f-cal-solar" value="solar" checked><span>양력</span></label>
+            <label><input type="radio" name="calendar" id="f-cal-lunar" value="lunar"><span>음력</span></label>
+          </div>
+          <label class="check" id="leap-wrap" hidden><input type="checkbox" id="f-leap">윤달</label>
+        </div>
+        <div class="row" role="group" aria-labelledby="l-birth">
+          <select class="ctl" id="f-year" aria-label="태어난 해"></select>
+          <select class="ctl" id="f-month" aria-label="태어난 달"></select>
+          <select class="ctl" id="f-day" aria-label="태어난 날"></select>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" id="l-time">태어난 시각</span>
+        <div class="row" role="group" aria-labelledby="l-time">
+          <select class="ctl" id="f-hour" aria-label="시"></select>
+          <select class="ctl" id="f-minute" aria-label="분"></select>
+        </div>
+        <label class="check"><input type="checkbox" id="f-unknown">태어난 시각을 모릅니다</label>
+        <p class="hint" id="time-hint">태어난 곳의 시계 시각을 그대로 넣어 주세요. 경도 차와 서머타임은 알아서 보정합니다.</p>
+      </div>
+
+      <details class="more">
+        <summary>계산 옵션</summary>
+        <div class="inner">
+          <label class="check"><input type="checkbox" id="f-tst" checked>경도 차를 보정합니다(서울 기준 약 32분)</label>
+          <div class="field">
+            <span class="label" id="l-zi">밤 11시 이후 출생의 일주</span>
+            <div class="seg full" role="radiogroup" aria-labelledby="l-zi">
+              <label><input type="radio" name="zi" id="f-zi-whole" value="whole" checked><span>다음 날로 봄</span></label>
+              <label><input type="radio" name="zi" id="f-zi-split" value="split"><span>당일로 봄(야자시)</span></label>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <p class="form-error" id="form-error" role="alert" hidden></p>
+      <button class="go" type="submit" id="f-go">사주 풀이 보기</button>
+      <p class="hint center">먼저 기본 사주를 풀고, 이어서 주식 풀이로 넘어갑니다.</p>
+    </form>
+  </section>
+
+  <!-- 2단계: 기본 사주 풀이 -->
+  <section class="step" id="s-saju" aria-label="기본 사주 풀이" hidden>
+    <div class="stack" id="saju-body"></div>
+
+    <form class="paper form cta" id="gr-stock-form" novalidate>
+      <div class="sec-head">
+        <span class="seal" aria-hidden="true">株</span>
+        <h2>다음은 주식 풀이<span class="sub">이 사주의 투자 기질과 업종, 종목 궁합</span></h2>
+      </div>
+      <p class="cta-lede">위에서 가린 기운을 업종 <span id="n-sectors">26</span>개와 시가총액 상위 <span id="n-stocks">200</span>종목, 볼 해의 열두 달에 견주어 봅니다.</p>
+
+      <div class="field">
+        <label for="f-view-year">볼 해</label>
+        <select class="ctl" id="f-view-year"></select>
+        <p class="hint">해는 입춘에 바뀝니다. 고른 해의 절기월 열두 달을 봅니다.</p>
+      </div>
+
+      <div class="field">
+        <label for="pk-q-cta">궁합 볼 종목<span class="opt">선택 · 세 종목까지</span></label>
+        <div class="picker" id="pk-cta"></div>
+        <p class="hint">고르지 않아도 됩니다. 풀이 화면에서도 바꿔 볼 수 있습니다.</p>
+      </div>
+
+      <p class="form-error" id="stock-error" role="alert" hidden></p>
+      <button class="go" type="submit" id="s-go">주식 풀이 보기</button>
+      <p class="hint center">전통 명리의 관점을 옮긴 오락용 풀이이며, 투자 권유도 투자 판단의 근거도 아닙니다.</p>
+    </form>
+  </section>
+
+  <!-- 3단계: 주식 풀이 -->
+  <section class="step" id="s-stock" aria-label="주식 풀이" hidden>
+    <div class="tabs" id="tabs" role="tablist" aria-label="주식 풀이 갈래">
+      <button type="button" role="tab" id="tab-sum" data-tab="sum" aria-controls="panel-sum" aria-selected="true" class="is-on">요약</button>
+      <button type="button" role="tab" id="tab-type" data-tab="type" aria-controls="panel-type" aria-selected="false" tabindex="-1">그릇</button>
+      <button type="button" role="tab" id="tab-sector" data-tab="sector" aria-controls="panel-sector" aria-selected="false" tabindex="-1">업종</button>
+      <button type="button" role="tab" id="tab-stock" data-tab="stock" aria-controls="panel-stock" aria-selected="false" tabindex="-1">종목</button>
+      <button type="button" role="tab" id="tab-time" data-tab="time" aria-controls="panel-time" aria-selected="false" tabindex="-1">시기</button>
+    </div>
+    <div class="stack" id="stock-body"></div>
+  </section>
+
+  <details class="paper fold" id="method" aria-label="계산 기준과 고지"></details>
+</main>
+
+<footer class="foot" id="foot">
+  <p>그루잡이의 풀이는 전통 명리학의 관점을 정리한 오락과 참고용 자료이며 투자 권유가 아닙니다. 특정 종목을 사거나 팔도록 권하지 않으며, 시세와 실적은 반영하지 않습니다.</p>
+  <p>주식 투자는 원금을 잃을 수 있고, 투자 판단과 그 결과의 책임은 본인에게 있습니다. 그루잡이는 금융회사가 아닙니다.</p>
+  <p>일러스트는 AI로 생성했습니다. 풀이 문장은 미리 써 둔 풀이 사전에서 규칙에 따라 조합합니다.</p>
+</footer>
+
+<!-- 분석 연출: 실제 계산값을 차례로 보여 준다 -->
+<div class="scan" id="scan" hidden>
+  <div class="scan-in">
+    <div class="scan-head">
+      <div class="scan-art" aria-hidden="true">
+        <span class="ring"></span><span class="ring two"></span>
+        <img src="assets/img/mascot-abacus.jpg" width="640" height="640" alt="">
+      </div>
+      <div class="scan-text">
+        <p class="scan-title" id="scan-title" role="status" aria-live="polite">호선생이 명식을 세우고 있습니다</p>
+        <div class="scan-prog" aria-hidden="true"><i id="scan-bar"></i></div>
+        <p class="scan-phase" id="scan-phase">만세력 대조</p>
+      </div>
+    </div>
+    <div class="paper scan-view" id="scan-view" aria-hidden="true"></div>
+    <ol class="scan-log" id="scan-log" aria-hidden="true"></ol>
+    <button class="scan-skip" id="scan-skip" type="button">건너뛰기</button>
+  </div>
+</div>
+
+<script src="assets/js/engine.js"></script>
+<script src="assets/js/analysis.js"></script>
+<script src="assets/js/content.js"></script>
+<script src="assets/js/sectors.js"></script>
+<script src="assets/js/stocks.js"></script>
+<script src="assets/js/stocks-all.js"></script>
+<script src="assets/js/stock.js"></script>
+<script src="assets/js/content-stock.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
