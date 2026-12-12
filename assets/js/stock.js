@@ -132,7 +132,7 @@
     // 화면에 세 갈래 점수를 함께 보여 주므로, 총점은 반올림한 세 값의 합으로 맞춘다.
     var pa = Math.round(a), pb = Math.round(b), pc = Math.round(c);
     return {
-      code: st.c, name: st.n, market: st.m, listed: st.d, capRank: st.r, overseas: st.m === 'NYSE' || st.m === 'NASDAQ', approxDate: !!st.a, sectorId: st.s, sectorName: sec ? sec.name : '',
+      code: st.c, name: st.n, market: st.m, listed: st.d, capRank: st.k || st.r || 99999, overseas: st.m !== 'KOSPI' && st.m !== 'KOSDAQ', approxDate: st.a === 1, sectorId: st.s, sectorName: sec ? sec.name : '',
       sectorScore: sec ? sec.score : 0, sectorTopEl: sec ? sec.topEl : -1, elements: sec ? sec.elements : [0, 0, 0, 0, 0],
       pillars: st.p.slice(), dayStem: ds, dayBranch: db, dayStemEl: STEM_EL[ds], dayBranchEl: BR_EL[db],
       god: god, relFit: relFit, dayRel: dayRel, stemHap: stemHap, yearRel: yearRel,
@@ -140,10 +140,32 @@
       score: pa + pb + pc
     };
   }
+  /* 찾아보기용 전 종목표(stocks-all.js)를 기본 종목표에 붙인다.
+   * every: 찾아볼 수 있는 전 종목, pool: 그 가운데 다섯을 가리는 후보(업종을 가렸고, 날짜가 어림이 아니며, 관리종목이나 재무 결함 표시가 없는 종목), find: 코드로 찾기.
+   * k는 국내와 미국을 한 줄로 세운 시가총액 순서다. 점수가 같을 때와 찾기 결과의 순서에만 쓴다.
+   */
+  function attachAll(stockData, allData) {
+    var by = {}, every = stockData.list.slice();
+    every.forEach(function (st) { by[st.c] = st; st.k = st.r; });
+    ((allData && allData.rows) || []).forEach(function (w) {
+      if (by[w[0]]) { if (w[6]) by[w[0]].k = w[6]; return; }
+      var st = {
+        c: w[0], n: w[1], m: allData.markets[w[2]], s: w[3] >= 0 ? allData.sectors[w[3]] : null, d: w[4],
+        p: w[5].split('').map(function (ch) { return parseInt(ch, 36); }), r: 0, a: w[7] || 0, k: w[6] || 99999
+      };
+      by[st.c] = st; every.push(st);
+    });
+    stockData.every = every;
+    stockData.allCount = every.length;
+    stockData.find = function (code) { return by[code] || null; };
+    if (every.length > stockData.list.length) stockData.pool = every.filter(function (st) { return st.s && !st.a; });
+    return stockData;
+  }
   function rankStocks(p, dec, sectorList, stockData, picks) {
     var secById = {};
     sectorList.forEach(function (s) { secById[s.id] = s; });
-    var all = ((stockData && stockData.list) || []).map(function (st) { return stockScore(st, secById[st.s], p, dec); });
+    // 다섯을 가리는 후보: 찾아볼 수 있는 전 종목 가운데 업종을 가렸고 날짜가 어림이 아닌 종목(pool). 없으면 기본 종목표.
+    var all = ((stockData && (stockData.pool || stockData.list)) || []).map(function (st) { return stockScore(st, secById[st.s], p, dec); });
     all.sort(function (a, b) { return b.score !== a.score ? b.score - a.score : a.capRank - b.capRank; });
     all.forEach(function (s, i) { s.rankAll = i + 1; });
     // 위에서 다섯. 한 업종에서 둘까지만 올려 한쪽으로 몰리지 않게 한다.
@@ -220,7 +242,7 @@
   }
 
   var API = {
-    analyze: analyzeStock, GROUP_K: GROUP_K,
+    analyze: analyzeStock, attachAll: attachAll, GROUP_K: GROUP_K,
     _internals: { investType: investType, sectorScores: sectorScores, stockScore: stockScore, rankStocks: rankStocks, branchRel: branchRel, isStemHap: isStemHap, godOf: godOf, TYPE_T: TYPE_T }
   };
   root.GR_STOCK = API;

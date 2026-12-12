@@ -25,21 +25,15 @@
   }
   if (SEC && SEC.list) SEC.list.forEach(function (s) { SEC_NAME[s.id] = s.name; });
   /* 찾아볼 수 있는 종목: 다섯을 가리는 종목표(CAP_ORDER)에 코스피·코스닥·뉴욕증시·나스닥의 나머지 종목을 더한다. */
-  var POOL = CAP_ORDER.slice(), ALLS = window.GR_STOCKS_ALL;
-  var MARKET_K = { KOSPI: '코스피', KOSDAQ: '코스닥', NYSE: '뉴욕증시', NASDAQ: '나스닥' };
-  CAP_ORDER.forEach(function (st) { st.k = st.r; });
-  if (ALLS && ALLS.rows) {
-    ALLS.rows.forEach(function (w) {
-      if (BY_CODE[w[0]]) return;
-      var us = w[2] >= 2, st = {
-        c: w[0], n: w[1], m: ALLS.markets[w[2]], s: w[3] >= 0 ? ALLS.sectors[w[3]] : null, d: w[4],
-        p: w[5].split('').map(function (ch) { return parseInt(ch, 36); }), r: 0, a: w[7] || 0,
-        k: us ? w[6] + 0.5 : 5000
-      };
-      BY_CODE[st.c] = st; POOL.push(st);
-    });
+  var POOL = CAP_ORDER.slice();
+  var MARKET_K = { KOSPI: '코스피', KOSDAQ: '코스닥', NYSE: '뉴욕증시', NASDAQ: '나스닥', AMEX: 'NYSE 아메리칸', NYSEX: '뉴욕증시 계열' };
+  if (STK && S && S.attachAll && window.GR_STOCKS_ALL) {
+    S.attachAll(STK, window.GR_STOCKS_ALL);
+    POOL = STK.every; POOL.forEach(function (st) { BY_CODE[st.c] = st; });
+  } else if (STK) {
+    CAP_ORDER.forEach(function (st) { st.k = st.r; });
+    STK.find = function (code) { return BY_CODE[code] || null; }; STK.allCount = POOL.length;
   }
-  if (STK) { STK.find = function (code) { return BY_CODE[code] || null; }; STK.allCount = POOL.length; }
   /* 다른 화면 안에 끼워져 열리면 파일 저장과 공유가 막힌다. 그때는 버튼 대신 그림으로 보여 준다. */
   var FRAMED = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
   var REDUCE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -100,7 +94,7 @@
     for (y = base; y <= base + 2; y++) vy += opt(y, y + '년', y === def);
     $('f-view-year').innerHTML = vy;
     if (SEC && SEC.list) $('n-sectors').textContent = SEC.list.length;
-    if (STK && STK.list) $('n-stocks').textContent = STK.list.length;
+    if (STK && STK.list) $('n-stocks').textContent = (STK.pool || STK.list).length.toLocaleString('ko-KR');
     $('pk-cta').innerHTML = pickerHtml('cta');
     syncPicker('cta');
 
@@ -596,11 +590,16 @@
     sk.all.forEach(function (s) { byCode[s.code] = s; });
     sk.top.forEach(function (s) { topCode[s.code] = true; });
     sk.picks.forEach(function (s) { pickCode[s.code] = true; });
-    var cells = CAP_ORDER.map(function (st, i) {
-      var s = byCode[st.c];
+    // 종목이 많아 칸은 200개만 그린다. 시가총액 순으로 고르게 뽑고, 가린 다섯과 고른 종목은 반드시 넣는다.
+    var order = sk.all.slice().sort(function (a, b) { return a.capRank - b.capRank; }), step = Math.max(1, order.length / 200), shown = [], seenC = {};
+    for (var q = 0; q < 200 && Math.floor(q * step) < order.length; q++) shown.push(order[Math.floor(q * step)]);
+    shown.forEach(function (s) { seenC[s.code] = true; });
+    sk.top.concat(sk.picks).forEach(function (s, i) { if (!seenC[s.code]) { seenC[s.code] = true; shown[Math.min(shown.length - 1, 11 + i * 23)] = s; } });
+    var cells = shown.map(function (s, i) {
+      var st = { c: s.code };
       return '<i class="c-' + 'abcd'.charAt(G.stockGrade(s.score)) + (topCode[st.c] ? ' top' : '') + (pickCode[st.c] ? ' mine' : '') + '" style="--i:' + Math.floor(i / 5) + '"></i>';
     }).join('');
-    return '<div class="sv"><p class="sv-cap">종목 ' + sk.total + '개 · 짙을수록 결이 같음</p><div class="cells dense">' + cells + '</div>' +
+    return '<div class="sv"><p class="sv-cap">종목 ' + sk.total.toLocaleString('ko-KR') + '개 대조(그림은 200칸) · 짙을수록 결이 같음</p><div class="cells dense">' + cells + '</div>' +
       '<p class="sv-res">' + (first ? '가장 높은 점수 <span class="num" data-count="' + first.score + '">0</span>점 · 다섯 종목 가림' : '종목표를 읽지 못했습니다') + '</p></div>';
   }
   function vMonths(rd) {
@@ -655,7 +654,7 @@
     var guard = cal.guard.map(function (m) { return monthName(m, cal); });
     var cur = du && du.current >= 0 ? du.list[du.current] : null;
     var stockLogs = [
-      { at: 140, k: '상장일 간지 세우기', v: sk.total + '종목' },
+      { at: 140, k: '상장일 간지 세우기', v: sk.total.toLocaleString('ko-KR') + '종목' },
       { at: 640, k: '일주의 합과 충', v: '합 ' + hap + ' · 충 ' + chung },
       { at: 1140, k: '궁합 점수 매기기', v: sk.top.length + '종목 가림' }];
     if (sk.picks.length) stockLogs.push({ at: 1620, k: '고른 종목 궁합', v: sk.picks.map(function (s) { return s.name + ' ' + s.score; }).join(' · ') });
@@ -670,7 +669,7 @@
           { at: 140, k: '업종의 오행 견주기', v: sc.all.length + '개 점수 계산' },
           { at: 680, k: '재성 오행이 짙은 업종', v: jaeN + '개' },
           { at: 1220, k: '점수가 가장 높은 업종', v: top.name + ' ' + top.score + '점' }] },
-        { label: '종목 ' + sk.total + '개 대조', dur: 2200, html: vStockCells(rd), logs: stockLogs },
+        { label: '종목 ' + sk.total.toLocaleString('ko-KR') + '개 대조', dur: 2200, html: vStockCells(rd), logs: stockLogs },
         { label: cal.year + '년 열두 달 대조', dur: 1700, html: vMonths(rd), logs: [
           { at: 160, k: G.MONTH_UP, v: best.length ? best.join(', ') : '뚜렷한 달 없음' },
           { at: 660, k: G.MONTH_DOWN, v: guard.length ? guard.join(', ') : '없음' },
@@ -806,7 +805,7 @@
   function sStockTop(rd) {
     var name = rd.input.name, st = rd.stock, ty = G.TYPES[st.type.key], cal = st.calendar, sk = st.stocks;
     var months = cal.best.map(function (m) { return monthName(m, cal); });
-    var cond = [cal.year + '년 ' + cal.yearGanji + '년 기준', '시가총액 상위 ' + sk.total + '종목(' + sk.asOf + ')'];
+    var cond = [cal.year + '년 ' + cal.yearGanji + '년 기준', '국내·미국 ' + sk.total.toLocaleString('ko-KR') + '종목(' + sk.asOf + ')'];
     function fact(tab, label, value) {
       return '<button class="fact link" type="button" data-tab="' + tab + '"><span class="dt">' + label + '</span><span class="dd">' + value + '</span></button>';
     }
@@ -898,11 +897,11 @@
   function sTopStocks(rd) {
     var sk = rd.stock.stocks;
     var cards = sk.top.map(function (s, i) { return stockCard(s, i, rd, false); }).join('');
-    return '<section class="paper rise">' + head('株', '기운이 맞는 종목', '시가총액 상위 ' + sk.total + '종목 가운데 다섯') +
+    return '<section class="paper rise">' + head('株', '기운이 맞는 종목', '국내·미국 ' + sk.total.toLocaleString('ko-KR') + '종목 가운데 다섯') +
       '<div class="prose"><p>' + esc(G.stockLead(rd)) + '</p>' +
       '<p class="note warn">' + esc(G.STOCK_NOTE) + '</p><p class="soft">' + esc(G.ORDER_NOTE) + '</p></div>' +
       (cards ? '<div class="towns" style="margin-top:14px">' + cards + '</div>' : '<p class="note">종목표를 읽지 못했습니다.</p>') +
-      '<p class="hint" style="margin-top:10px">종목표는 ' + esc(sk.asOf) + ' 시가총액 순위 기준입니다. 이전 상장이나 분할로 다시 상장한 종목은 지금 종목의 상장일을 씁니다.</p>' +
+      '<p class="hint" style="margin-top:10px">종목표는 ' + esc(sk.asOf) + ' 기준이며 코스피, 코스닥, 뉴욕증시, 나스닥 종목을 함께 견주었습니다. 회사의 크기나 실적은 가리지 않아 작고 낯선 종목이 나올 수 있습니다. 미국 종목은 상장일 대신 첫 거래일을 씁니다.</p>' +
       '</section>';
   }
   function pickCards(rd) {
