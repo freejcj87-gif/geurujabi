@@ -5,7 +5,11 @@ const $=id=>document.getElementById(id);
 const app=$('app'),sheet=$('sheet');
 const A=window.TJ_ANALYSIS,C=TJ_CONTENT,R=TJ_REGIONS,E=SajuEngine,S=GR_STOCK,G=GR_CONTENT,SEC=GR_SECTORS,STK=S.attachAll(GR_STOCKS,GR_STOCKS_ALL);
 const H=window.HOME_LABELS,entryProduct=document.body.dataset.start;
+const invite=window.HS_INVITE;
 const ART={brush:'assets/img/mascot-brush.webp',compass:HS_ART.compass,home:entryProduct==='home'?'assets/img/hero-800.jpg':'assets/img/home-800.jpg'};
+// 공개판에서는 두 앱의 주소를 오간다. 처음 불러온 그림은 해당 앱 기준으로 고정한다.
+ART.home=new URL(ART.home,document.baseURI).href;
+ART.brush=new URL(ART.brush,document.baseURI).href;
 document.documentElement.style.setProperty('--atlas','url("'+HS_ART.grid+'")');
 const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
 const esc=escapeHTML;
@@ -36,7 +40,8 @@ const el=()=>C.ELEMENT[rd.decision.primaryEl];
 const type=()=>G.typeView(rd.stock.type);
 const tabs=()=>home()?[['sum','요약'],['dir',H.dir],['town',H.town],['house','집안'],['time',H.month]]:[['sum','요약'],['type','기질'],['sector','업종'],['stock','종목'],['time','월별']];
 // 입력은 페이지 주소나 브라우저 방문 기록에 넣지 않는다. 같은 탭의 새로고침만 복원한다.
-const storageKey='hoseonsaeng.v1.'+entryProduct;
+const sessionEntry=['home','stock'].includes(history.state?.entry)?history.state.entry:entryProduct;
+const storageKey='hoseonsaeng.v1.'+sessionEntry;
 let personal=null;
 function settings(){
  return {year,market,trade,budget,homeId,weekends,picks:[...picks]};
@@ -85,6 +90,8 @@ function header(){
 function foot(){
  return `<footer class="foot">${step==='start'?`<p>${home()?H.cardNote:'오락용 명리 풀이입니다. 투자 권유가 아닙니다.'}</p>`:step==='result'&&tab!=='sum'?`<p>${home()?H.cardNote:esc(G.SHORT_NOTE)}</p>`:''}
  ${!home()&&step==='start'?'<button type="button" data-act="gallery">아홉 기질 둘러보기</button>':''}
+ ${step==='start'?'<button type="button" class="rReplay" data-act="motionDemo">연출 체험</button>':step==='saju'||(!home()&&step==='result'&&tab==='sum')?'<button type="button" class="rReplay" data-act="replay">연출 다시 보기</button>':''}
+ ${step==='start'?'<button type="button" data-act="invite">친구 초대하기</button>':''}
  <button type="button" data-act="method">풀이 기준과 유의사항</button>
  ${form.date||form.name||step!=='start'?'<button type="button" data-act="reset">입력 지우기</button>':''}</footer>`;
 }
@@ -201,8 +208,11 @@ function compass(small=false){
  <circle r="19" fill="#244945" stroke="#e8c782" stroke-width="1.5"/><text y="7" class="c-cn" fill="#f6dba1" text-anchor="middle">${A.EL_H[rd.decision.primaryEl]}</text></svg>`;
 }
 function shareActions(){
- return `<div class="actions"><button class="center" data-act="save">${svg('save')}카드 저장</button>
- <button data-act="share" class="savebar">${svg('share')}친구와 공유</button></div>`;
+ return `<div class="actions" role="group" aria-label="카드와 친구 초대">
+ <button type="button" data-act="share" class="savebar">${svg('share')}내 카드 보내기</button>
+ <button type="button" data-act="copyLink" class="shareOutline">${svg('copy')}친구용 링크 복사</button>
+ <button type="button" data-act="save" class="shareQuiet">${svg('save')}카드 저장</button>
+ <button type="button" data-act="invite" class="shareQuiet">${svg('invite')}친구 초대하기${chevron}</button></div>`;
 }
 function showGallery(){
  return `<button class="galleryLink" data-act="gallery"><span class="busts">${['nagne','jangin','seosaeng'].map(k=>mascot(k)).join('')}</span><span>아홉 기질 비교하기</span>${chevron}</button>`;
@@ -385,6 +395,7 @@ function shortcuts(){
  $('shortcuts').innerHTML=row('stock','그루잡이 · 주식 풀이',1)+row('home',H.name+' · '+H.subject+' 풀이',2)+`<button data-act="gallery"><small>03</small><span class="f1">아홉 가지 투자 기질</span>${chevron}</button>`;
 }
 function render(scroll=true){
+ invite.syncMeta(product);
  app.dataset.product=product;document.title=brand()+' · 호선생의 사주풀이';
  app.innerHTML=header()+(demo?'<div class="exampleFlag"><span>가상 예시</span><button data-act="start">내 정보로 보기</button></div>':'')+(step==='start'?entry():step==='saju'?saju():result())+foot();
  shortcuts();keep();
@@ -406,7 +417,7 @@ function stage(next,section='sum',record=true){
  const path=`#${product}/${demo?(next==='saju'?'preview':'example'):next}/${tab}`;
  if(record&&location.hash!==path){
   const method=history.state?.step===next&&history.state?.product===product?'replaceState':'pushState';
-  history[method]({product,step,tab,demo},'',path);
+  history[method]({product,step,tab,demo,entry:sessionEntry},'',invite.address(product,path));
  }
  render();
  if(record&&((was==='start'&&next==='saju')||(was==='saju'&&next==='result')))ritual(next);
@@ -423,7 +434,8 @@ function toast(message){
 }
 function showSheet(title,content){
  sheet.innerHTML=`<div class="between"><h2 id="sheetHead">${title}</h2><button type="button" data-act="close" class="square" aria-label="닫기">${svg('close')}</button></div>${content}`;
- sheet.showModal();sheet.scrollTop=0;
+ if(!sheet.open)sheet.showModal();
+ sheet.scrollTop=0;
 }
 function methodSheet(){
  const source=home()?C:G,methods=home()?C.METHOD:G.method(STK);
@@ -477,11 +489,13 @@ async function cardFile(){
  }
  text(caption,540,771,106,'#ffdf99');text(line,540,855,46,'#fff9eb');
  data.forEach(([a,b],i)=>{
-   const y=985+i*(isHome?83:109);
-   g.beginPath();g.moveTo(116,y-57);g.lineTo(964,y-57);g.strokeStyle='#7e9390';g.stroke();
+   const y=(isHome?941:963)+i*(isHome?60:91);
+   g.beginPath();g.moveTo(116,y-(isHome?43:59));g.lineTo(964,y-(isHome?43:59));g.strokeStyle='#7e9390';g.stroke();
    text(a,120,y,33,'#deebe8','left',550,330);text(b,960,y,41,'#ffedc5','right',700,502);
  });
- text(note,540,1248,30,'#dee5df','center',500,916,'"Noto Sans KR",sans-serif');
+ invite.drawQR(g,isHome?'home':'stock',789,1088);
+ text('QR로 나도 해보기  →',110,1173,42,'#ffdf99','left',700,645);
+ text(note,110,1241,27,'#dee5df','left',500,645,'"Noto Sans KR",sans-serif');
  const blob=await new Promise(resolve=>cv.toBlob(resolve,'image/png'));
  if(!blob)throw Error('그림을 만들 수 없습니다.');
  return {file:new File([blob],filename,{type:'image/png'})};
@@ -490,45 +504,127 @@ function downloadCard(card){
  const a=document.createElement('a');
  a.href=card.url;a.download=card.file.name;
  document.body.appendChild(a);a.click();a.remove();
- toast('카드를 만들었습니다. 다운로드 목록을 확인해 주세요.');
+ shareStatus('다운로드 목록을 확인하세요. 저장이 안 되면 그림을 길게 누르세요.');
 }
 function canSend(card){
  try{return !!navigator.share&&!!navigator.canShare?.({files:[card.file]})}catch{return false}
 }
+function shareStatus(message){
+ const label=$('shareError');
+ if(label)label.textContent=message;
+ else toast(message);
+}
+function selectLink(){
+ const field=$('friendUrl');
+ if(!field)return;
+ field.focus({preventScroll:true});field.select();
+ field.setSelectionRange(0,field.value.length);
+ shareStatus('주소를 길게 눌러 복사한 뒤 대화방에 붙여 넣으세요.');
+}
+async function copyFriendLink(){
+ const topic=product,id=cardRequest;
+ const ok=await invite.copy(topic);
+ if(product!==topic||id!==cardRequest)return;
+ if(ok)shareStatus(brand()+' 링크를 복사했어요. 대화방에 붙여 넣으세요.');
+ else{
+   if(!$('friendUrl'))showInvitation();
+   selectLink();
+ }
+}
+function showInvitation(){
+ discardCard();
+ const t=invite.details(product),available=typeof navigator.share==='function';
+ showSheet('친구 초대하기',`<div class="shareBody inviteBody">
+   <div class="shareScroll">
+     <div class="invitePaper">
+       <div><span>${t.name} · 호선생의 사주풀이</span><strong>${t.question}</strong></div>
+       <img src="${home()?ART.compass:ART.brush}" alt="">
+     </div>
+     <p class="shareHint">친구에게는 ${t.name} 첫 화면이 열려요.<br>내 입력과 풀이 결과는 보내지 않아요.</p>
+     <input type="text" id="friendUrl" readonly aria-label="친구에게 보낼 공개 주소" value="${t.url}" spellcheck="false">
+   </div>
+   <div class="shareFoot">
+     <p class="shareHint" id="inviteHint">${available?'공유 목록에서 카카오톡을 선택하세요.':'주소를 복사해 카카오톡 대화방에 붙여 넣으세요.'}</p>
+     <div class="shareButtons">
+       <button type="button" class="mainbtn" data-act="inviteSend" ${available?'':'hidden'}>${svg('share')}링크 공유하기</button>
+       <button type="button" class="shareOutline" data-act="copyLink">${svg('copy')}링크 복사</button>
+     </div>
+     <p id="shareError" role="status"></p>
+   </div></div>`);
+ const field=$('friendUrl'),send=sheet.querySelector('[data-act=inviteSend]');
+ field.addEventListener('click',selectLink);
+ invite.prepareKakao().then(ready=>{
+   if(!ready||!send.isConnected)return;
+   send.hidden=false;send.dataset.act='kakao';send.classList.add('kakaoSend');
+   send.textContent='카카오톡 초대';
+   $('inviteHint').textContent='친구가 ‘'+t.button+'’를 눌러 바로 시작할 수 있어요.';
+ });
+}
+async function sendInvitation(kakao){
+ const field=$('friendUrl');
+ if(!field)return;
+ try{
+   if(kakao)await invite.sendKakao(product);
+   else await invite.shareLink(product);
+ }catch(err){
+   if(field.isConnected&&err?.name!=='AbortError')shareStatus('링크를 복사해 카카오톡 대화방에 붙여 넣으세요.');
+ }
+}
 async function prepareCard(save=false){
- const id=++cardRequest;
- showSheet(save?'풀이 카드 저장':'친구와 공유',`<p class="subtle" role="status">호선생이 카드를 그리고 있어요.</p>`);
+ discardCard();
+ const id=cardRequest;
+ const title=save?'풀이 카드 저장':'내 카드 보내기';
+ showSheet(title,`<p class="subtle" role="status">호선생이 카드를 그리고 있어요.</p>`);
  try{
    const card=await cardFile();
    if(!sheet.open||id!==cardRequest)return;
    card.url=URL.createObjectURL(card.file);
    readyCard=card;
    const can=canSend(card);
-   sheet.innerHTML=`<div class="between"><h2 id="sheetHead">${save?'풀이 카드 저장':'친구와 공유'}</h2><button class="square" aria-label="닫기" data-act="close">${svg('close')}</button></div>
-   <img class="cardPreview" alt="호선생 풀이 카드" src="${card.url}">
-   <p class="desc">이름, 생년월일, 종목명은 넣지 않았어요.</p>
-   ${can?`<button class="mainbtn" data-act="send">${svg('share')}공유할 앱 선택하기</button><p class="subtle">공유 목록에서 카카오톡을 선택해 보세요.</p>`:`<p class="detailtext">카드를 저장해 카카오톡 대화방에서 사진으로 보내세요. 저장이 안 될 때는 그림을 길게 눌러 보세요.</p>`}
-   <button class="${can?'link':'mainbtn'}" data-act="download">${svg('save')}이미지 저장</button><p id="shareError" role="status"></p>`;
+   showSheet(title,`<div class="shareBody cardBody">
+     <div class="shareScroll">
+       <img class="cardPreview" alt="${brand()} 풀이 카드와 친구용 QR 코드" src="${card.url}">
+     </div>
+     <div class="shareFoot">
+       <p class="shareHint">${home()?'이름과 생년월일시, 거주지와 예산은 뺐어요.':'이름과 생년월일시, 종목명은 뺐어요.'}</p>
+       <p class="shareHint">${can?'공유 목록에서 카카오톡을 선택하세요.':'저장한 사진을 카카오톡으로 보내세요. 저장이 안 되면 그림을 길게 눌러 보세요.'}</p>
+       <div class="shareButtons">
+         ${can?`<button class="mainbtn" type="button" data-act="send">${svg('share')}앱 선택하기</button>`:''}
+         <button type="button" class="${can?'shareOutline':'mainbtn'}" data-act="download">${svg('save')}이미지 저장</button>
+       </div>
+       <button type="button" class="link copyCard" data-act="copyLink">${svg('copy')}친구용 링크 복사</button>
+       <p id="shareError" role="status"></p>
+     </div></div>`);
    sheet.querySelector('[data-act=close]').focus({preventScroll:true});
    if(save&&window.self===window.top)downloadCard(card);
- }catch{if(id===cardRequest&&sheet.open)sheet.innerHTML='<h2 id="sheetHead">그림을 만들지 못했습니다</h2><p class="bodytext">잠시 후 다시 시도해 주세요.</p><button data-act="close" class="mainbtn">닫기</button>'}
+ }catch{
+   if(id===cardRequest&&sheet.open)showSheet('그림을 만들지 못했습니다',`<p class="bodytext">잠시 후 다시 시도하거나 친구에게 링크를 보내세요.</p><button type="button" data-act="invite" class="mainbtn">친구 초대하기</button>`);
+ }
 }
 async function shareCard(){
- if(!readyCard||!canSend(readyCard))return;
- try{await navigator.share({files:[readyCard.file],title:'호선생의 사주풀이'})}
- catch(err){if(err.name!=='AbortError'&&$('shareError'))$('shareError').textContent='이 환경에서 공유가 어렵습니다. 카드를 저장해 보내세요.'}
+ const card=readyCard;
+ if(!card||!canSend(card))return;
+ try{await navigator.share({files:[card.file],title:'호선생의 사주풀이'})}
+ catch(err){if(card===readyCard&&err?.name!=='AbortError')shareStatus('공유가 어려운 환경입니다. 카드를 저장해 보내세요.')}
 }
 let cardRequest=0;
-// 빠르게 건너뛸 수 있는 실제 계산 과정. 연출과 공유 카드에는 종목명이 없다.
+// 사주와 주식의 연출은 계산 완료 뒤에만 시작한다. 뒤로 가기·조건 변경에서는 다시 재생하지 않는다.
 let scanTimer=null;
 function ritual(phase){
- if(matchMedia('(prefers-reduced-motion: reduce)').matches||demo)return;
- const lines=phase==='saju'?
- [['명식 세우기',rd.ganji.slice(0,rd.hourKnown?4:3).join('  ')],['오행 살펴보기',rd.forces.map((n,i)=>A.EL_K[i]+' '+n+'%').join(' · ')],['필요한 기운',C.el(rd.decision.primaryEl)+' · '+C.el(rd.decision.secondaryEl)]]:
- home()?[[H.directionLabel,dirs().map(d=>d.name+'쪽').join(' · ')],[H.townScan,rd.regions.total+'곳'],[H.calendarTitle,rd.timing.months.length+'달']]:
- [['투자 기질',type().name],['업종과 종목 대조',`${SEC.list.length}개 업종 · ${rd.stock.stocks.evaluated.toLocaleString('ko-KR')}개 종목`],['한 해의 기운',view().months.length+'달']];
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||!rd)return;
+ endRitual();
  const scan=$('scan');
- scan.innerHTML=`<div class="scanIn"><img alt="" src="${home()?ART.compass:ART.brush}"><h2>호선생이 풀이 중입니다</h2><div class="scanRows" role="status"></div><button class="mainbtn" data-act="skip">바로 보기 ${svg('arrow')}</button></div>`;
+ if(phase==='saju'||!home()){
+   const stock=phase==='result';
+   window.HS_RITUAL?.play(scan,stock?'stock':'saju',{
+     reading:rd,stocks:STK.every,sectorCount:SEC.list.length,
+     type:stock?type():null,index:stock?roster.indexOf(rd.stock.type.key):-1,image:artImage
+   });
+   return;
+ }
+ if(demo)return;
+ const lines=[[H.directionLabel,dirs().map(d=>d.name+'쪽').join(' · ')],[H.townScan,rd.regions.total+'곳'],[H.calendarTitle,rd.timing.months.length+'달']];
+ scan.innerHTML=`<div class="scanIn"><img alt="" src="${ART.compass}"><h2>호선생이 풀이 중입니다</h2><div class="scanRows" role="status"></div><button class="mainbtn" data-act="skip">바로 보기 ${svg('arrow')}</button></div>`;
  scan.showModal();
  let i=0;
  const tick=()=>{
@@ -541,9 +637,11 @@ function ritual(phase){
 }
 function endRitual(){
  clearTimeout(scanTimer);
- if($('scan').open)$('scan').close();
+ window.HS_RITUAL?.stop();
+ const scan=$('scan');
+ if(scan.open)scan.close();
+ scan.replaceChildren();
 }
-
 function formatValue(input,mode){
  const split=mode==='date',src=input.value,head=src.slice(0,input.selectionStart).replace(/\D/g,'').length;
  const digits=src.replace(/\D/g,'').slice(0,split?8:4);
@@ -625,6 +723,9 @@ document.addEventListener('click',ev=>{
    case 'reset':reset();break;
    case 'gallery':gallery();break;
    case 'skip':endRitual();break;
+   case 'sound':window.HS_RITUAL?.toggleSound();break;
+   case 'replay':ritual(step);break;
+   case 'motionDemo':read();setDemo(true);stage('saju');break;
    case 'start':read();stage('start');break;
   case 'example':useExample(product);break;
   case 'saju':stage('saju');break;
@@ -642,6 +743,10 @@ document.addEventListener('click',ev=>{
   case 'close':discardCard();sheet.close();sheet.innerHTML='';break;
   case 'save':prepareCard(true);break;
   case 'share':prepareCard(false);break;
+  case 'copyLink':copyFriendLink();break;
+  case 'invite':showInvitation();break;
+  case 'inviteSend':sendInvitation(false);break;
+  case 'kakao':sendInvitation(true);break;
   case 'send':shareCard();break;
   case 'download':if(readyCard)downloadCard(readyCard);break;
   case 'all':moreSectors=!moreSectors;render(!moreSectors);break;
@@ -663,6 +768,6 @@ function openLocation(state){
  stage(canRead?next:'start',section||'sum',false);
 }
 openLocation(history.state);
-history.replaceState({product,step,tab,demo},'',location.href);
+history.replaceState({product,step,tab,demo,entry:sessionEntry},'',location.hash?invite.address(product,location.hash):location.href);
 window.addEventListener('popstate',ev=>openLocation(ev.state));
 })();
