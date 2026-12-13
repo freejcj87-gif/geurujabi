@@ -409,7 +409,10 @@ dialog .square{margin-right:-9px}
 .shareHint+.shareHint{margin-top:3px}
 .shareButtons{display:flex;gap:9px;margin-top:12px}
 .shareButtons button,#sheet .shareButtons .mainbtn{margin:0;min-width:0;flex:1;gap:5px;font-size:15px;min-height:47px}
-#sheet .shareButtons .kakaoSend{color:#251c04;background:#fee500}
+#sheet .kakaoSend{margin-top:10px;background:#fee500;color:#191919;font-weight:700;min-height:49px;box-shadow:none}
+#sheet .kakaoSend:disabled{background:#ede6cf;color:#595344;cursor:wait}
+#sheet .kakaoSend+.shareButtons{margin-top:8px}
+#sheet .kakaoSend+.shareButtons button{min-height:44px}
 #sheet .link.copyCard{margin:3px auto 0;min-height:42px;gap:6px}
 #sheet .link.copyCard .icon{width:16px}
 #shareError:not(:empty){margin-top:4px;color:var(--jade);font-weight:650}

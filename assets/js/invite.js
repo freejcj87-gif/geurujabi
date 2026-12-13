@@ -1,8 +1,8 @@
 // 공유용 주소는 공개 첫 화면 두 개로 한정한다. 사용자 정보와 현재 URL을 받지 않는다.
 (function(){
 'use strict';
-// 카카오 개발자 콘솔에서 SDK 도메인과 제품 링크 웹 도메인을 등록한 뒤 공개 JavaScript 키만 설정한다.
-const kakaoKey='';
+// 호선생의 사주풀이 웹 공개 키. 카카오 콘솔에서 두 앱의 공통 도메인으로 제한한다.
+const kakaoKey='861fc3d39ea501adebc764fe6156238b';
 const base='https://freejcj87-gif.github.io/';
 const topics={
  stock:{url:base+'geurujabi/',name:'그루잡이',title:'그루잡이 · 사주로 찾는 나의 주식',
@@ -43,16 +43,17 @@ function shareLink(product){
  return navigator.share({title,text:description,url});
 }
 // 도메인이 일치하고 공개 키가 설정된 경우에만 초대창을 열 때 로드한다.
+const configured=published&&!!kakaoKey;
 let pending;
 function prepareKakao(){
- if(!published||!kakaoKey)return Promise.resolve(false);
+ if(!configured)return Promise.resolve(false);
  if(!pending){
    pending=new Promise(resolve=>{
      const script=document.createElement('script');
      script.src='https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js';
      script.integrity='sha384-v6JKY3z4FUkWq21oZDHZe74YvuPk/WUrVLrDHTBojHXClOSa3iXy7sCXPY1jkFbj';
      script.crossOrigin='anonymous';script.referrerPolicy='no-referrer';
-     script.onerror=()=>resolve(false);
+     script.onerror=()=>{script.remove();pending=null;resolve(false)};
      script.onload=()=>{
        try{
          const sdk=window.Kakao;
@@ -73,5 +74,5 @@ function sendKakao(product){
    buttons:[{title:t.button,link}]
  });
 }
-window.HS_INVITE=Object.freeze({address,syncMeta,drawQR,copy,shareLink,prepareKakao,sendKakao,details:product=>topics[product]});
+window.HS_INVITE=Object.freeze({address,syncMeta,drawQR,copy,shareLink,configured,prepareKakao,sendKakao,details:product=>topics[product]});
 })();

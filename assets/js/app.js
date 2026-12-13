@@ -544,20 +544,31 @@ function showInvitation(){
      <input type="text" id="friendUrl" readonly aria-label="친구에게 보낼 공개 주소" value="${t.url}" spellcheck="false">
    </div>
    <div class="shareFoot">
-     <p class="shareHint" id="inviteHint">${available?'공유 목록에서 카카오톡을 선택하세요.':'주소를 복사해 카카오톡 대화방에 붙여 넣으세요.'}</p>
+     <p class="shareHint" id="inviteHint" role="status">${invite.configured?'친구가 ‘'+t.button+'’를 눌러 바로 시작할 수 있어요.':available?'공유 목록에서 카카오톡을 선택하세요.':'주소를 복사해 카카오톡 대화방에 붙여 넣으세요.'}</p>
+     ${invite.configured?'<button type="button" class="mainbtn kakaoSend" disabled>카카오톡 연결 중…</button>':''}
      <div class="shareButtons">
-       <button type="button" class="mainbtn" data-act="inviteSend" ${available?'':'hidden'}>${svg('share')}링크 공유하기</button>
+       <button type="button" class="shareOutline" data-act="inviteSend" ${available?'':'hidden'}>${svg('share')}링크 공유하기</button>
        <button type="button" class="shareOutline" data-act="copyLink">${svg('copy')}링크 복사</button>
      </div>
      <p id="shareError" role="status"></p>
    </div></div>`);
- const field=$('friendUrl'),send=sheet.querySelector('[data-act=inviteSend]');
+ const field=$('friendUrl'),send=sheet.querySelector('.kakaoSend');
  field.addEventListener('click',selectLink);
+ if(!send)return;
+ const hint=$('inviteHint'),note=hint.textContent;
+ const fallback=()=>{
+   if(!send.isConnected)return;
+   send.hidden=true;
+   hint.textContent='카카오톡 연결이 어렵습니다. 링크를 복사해 보내세요.';
+ };
+ const timeout=setTimeout(fallback,6000);
  invite.prepareKakao().then(ready=>{
-   if(!ready||!send.isConnected)return;
-   send.hidden=false;send.dataset.act='kakao';send.classList.add('kakaoSend');
-   send.textContent='카카오톡 초대';
-   $('inviteHint').textContent='친구가 ‘'+t.button+'’를 눌러 바로 시작할 수 있어요.';
+   clearTimeout(timeout);
+   if(!send.isConnected)return;
+   if(!ready){fallback();return}
+   send.dataset.act='kakao';send.disabled=false;send.hidden=false;
+   send.textContent='카카오톡으로 초대하기';
+   hint.textContent=note;
  });
 }
 async function sendInvitation(kakao){
