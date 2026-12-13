@@ -6,7 +6,7 @@
 <title>그루잡이 사주 주식 풀이</title>
 <meta name="description" content="생년월일시로 명식을 세우고, 재물을 다루는 기질과 기운이 맞는 업종, 종목과의 궁합을 전통 명리의 관점에서 풀어 봅니다. 오락용 풀이이며 투자 권유가 아닙니다.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#161c2d">
+<meta name="theme-color" content="#102534">
 <meta name="format-detection" content="telephone=no, date=no, address=no">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="그루잡이">
@@ -18,189 +18,75 @@
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%274%27 y=%274%27 width=%2756%27 height=%2756%27 rx=%2711%27 fill=%27%231f6b5c%27/%3E%3Ctext x=%2732%27 y=%2746%27 font-size=%2740%27 font-weight=%27900%27 text-anchor=%27middle%27 fill=%27%23fff3e3%27 font-family=%27serif%27%3E%E6%A0%AA%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Serif+KR:wght@700;900&family=Yeon+Sung&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body class="gr">
-<div class="sky" aria-hidden="true"></div>
-
-<header class="mast">
-  <a class="brand" href="./" id="brand" aria-label="그루잡이 처음으로">
-    <span class="brand-seal" aria-hidden="true">株</span>
-    <span class="brand-name">그루잡이</span>
-  </a>
-  <ol class="steps" id="steps" aria-label="진행 단계">
-    <li><button type="button" data-go="start" class="is-on" aria-current="step"><b>1</b><span>입력</span></button></li>
-    <li><button type="button" data-go="saju" disabled><b>2</b><span>사주</span></button></li>
-    <li><button type="button" data-go="stock" disabled><b>3</b><span>주식</span></button></li>
-  </ol>
-</header>
-
-<main class="stage" id="top">
-
-  <!-- 1단계: 생년월일 입력 -->
-  <section class="step" id="s-start" aria-label="사주 입력">
-    <figure class="scroll">
-      <span class="tassel" aria-hidden="true"></span>
-      <img src="assets/img/hero.jpg" srcset="assets/img/hero-800.jpg 800w, assets/img/hero.jpg 1400w" sizes="(max-width: 600px) 92vw, 520px" width="1400" height="1055" fetchpriority="high" alt="보름달 뜬 밤, 등불을 밝힌 기와지붕 전방에서 갓 쓴 호랑이 도사가 주판을 놓고 있고 곁에 장부와 엽전, 저울이 놓인 민화풍 그림">
-    </figure>
-
-    <div class="intro">
-      <h1>사주로 찾는 <em>나의 주식</em></h1>
-      <p class="lede">생년월일시로 명식을 세워 기본 사주부터 풀어 드립니다. 이어서 재물을 다루는 기질과 기운이 맞는 업종, 종목과의 궁합을 풀어 봅니다.</p>
-      <ul class="vows">
-        <li>절입 시각 기준 만세력</li>
-        <li>같은 사주에는 같은 풀이</li>
-        <li>투자 권유가 아닌 명리 풀이</li>
-      </ul>
-    </div>
-
-    <form class="paper form" id="gr-form" novalidate>
-      <div class="form-title">
-        <h2>사주 접수</h2>
-        <span>30초면 됩니다</span>
-      </div>
-
-      <div class="row">
-        <div class="field">
-          <label for="f-name">이름<span class="opt">선택</span></label>
-          <input class="ctl" id="f-name" type="text" maxlength="10" autocomplete="off" enterkeyhint="done" placeholder="예: 김그루">
-        </div>
-        <div class="field" style="flex: 0 0 auto;">
-          <span class="label" id="l-gender">성별</span>
-          <div class="seg" role="radiogroup" aria-labelledby="l-gender">
-            <label><input type="radio" name="gender" id="f-gender-m" value="M" checked><span>남</span></label>
-            <label><input type="radio" name="gender" id="f-gender-f" value="F"><span>여</span></label>
-          </div>
-        </div>
-      </div>
-
-      <div class="field">
-        <span class="label" id="l-birth">생년월일</span>
-        <div class="row tight">
-          <div class="seg" role="radiogroup" aria-label="달력 종류">
-            <label><input type="radio" name="calendar" id="f-cal-solar" value="solar" checked><span>양력</span></label>
-            <label><input type="radio" name="calendar" id="f-cal-lunar" value="lunar"><span>음력</span></label>
-          </div>
-          <label class="check" id="leap-wrap" hidden><input type="checkbox" id="f-leap">윤달</label>
-        </div>
-        <div class="row" role="group" aria-labelledby="l-birth">
-          <select class="ctl" id="f-year" aria-label="태어난 해"></select>
-          <select class="ctl" id="f-month" aria-label="태어난 달"></select>
-          <select class="ctl" id="f-day" aria-label="태어난 날"></select>
-        </div>
-      </div>
-
-      <div class="field">
-        <span class="label" id="l-time">태어난 시각</span>
-        <div class="row" role="group" aria-labelledby="l-time">
-          <select class="ctl" id="f-hour" aria-label="시"></select>
-          <select class="ctl" id="f-minute" aria-label="분"></select>
-        </div>
-        <label class="check"><input type="checkbox" id="f-unknown">태어난 시각을 모릅니다</label>
-        <p class="hint" id="time-hint">태어난 곳의 시계 시각을 그대로 넣어 주세요. 경도 차와 서머타임은 알아서 보정합니다.</p>
-      </div>
-
-      <details class="more">
-        <summary>계산 옵션</summary>
-        <div class="inner">
-          <label class="check"><input type="checkbox" id="f-tst" checked>경도 차를 보정합니다(서울 기준 약 32분)</label>
-          <div class="field">
-            <span class="label" id="l-zi">밤 11시 이후 출생의 일주</span>
-            <div class="seg full" role="radiogroup" aria-labelledby="l-zi">
-              <label><input type="radio" name="zi" id="f-zi-whole" value="whole" checked><span>다음 날로 봄</span></label>
-              <label><input type="radio" name="zi" id="f-zi-split" value="split"><span>당일로 봄(야자시)</span></label>
-            </div>
-          </div>
-        </div>
-      </details>
-
-      <p class="form-error" id="form-error" role="alert" hidden></p>
-      <button class="go" type="submit" id="f-go">사주 풀이 보기</button>
-      <p class="hint center">먼저 기본 사주를 풀고, 이어서 주식 풀이로 넘어갑니다.</p>
-    </form>
-  </section>
-
-  <!-- 2단계: 기본 사주 풀이 -->
-  <section class="step" id="s-saju" aria-label="기본 사주 풀이" hidden>
-    <div class="stack" id="saju-body"></div>
-
-    <form class="paper form cta" id="gr-stock-form" novalidate>
-      <div class="sec-head">
-        <span class="seal" aria-hidden="true">株</span>
-        <h2>다음은 주식 풀이<span class="sub">이 사주의 투자 기질과 업종, 종목 궁합</span></h2>
-      </div>
-      <p class="cta-lede">위에서 가린 기운을 업종 <span id="n-sectors">26</span>개와 코스피·코스닥·뉴욕증시·나스닥 <span id="n-stocks">7,000</span>여 종목, 볼 해의 열두 달에 견주어 봅니다.</p>
-
-      <div class="field">
-        <label for="f-view-year">볼 해</label>
-        <select class="ctl" id="f-view-year"></select>
-        <p class="hint">해는 입춘에 바뀝니다. 고른 해의 절기월 열두 달을 봅니다.</p>
-      </div>
-
-      <div class="field">
-        <label for="pk-q-cta">궁합 볼 종목<span class="opt">선택 · 세 종목까지</span></label>
-        <div class="picker" id="pk-cta"></div>
-        <p class="hint">고르지 않아도 됩니다. 풀이 화면에서도 바꿔 볼 수 있습니다.</p>
-      </div>
-
-      <p class="form-error" id="stock-error" role="alert" hidden></p>
-      <button class="go" type="submit" id="s-go">주식 풀이 보기</button>
-      <p class="hint center">전통 명리의 관점을 옮긴 오락용 풀이이며, 투자 권유도 투자 판단의 근거도 아닙니다.</p>
-    </form>
-  </section>
-
-  <!-- 3단계: 주식 풀이 -->
-  <section class="step" id="s-stock" aria-label="주식 풀이" hidden>
-    <div class="tabs" id="tabs" role="tablist" aria-label="주식 풀이 갈래">
-      <button type="button" role="tab" id="tab-sum" data-tab="sum" aria-controls="panel-sum" aria-selected="true" class="is-on">요약</button>
-      <button type="button" role="tab" id="tab-type" data-tab="type" aria-controls="panel-type" aria-selected="false" tabindex="-1">그릇</button>
-      <button type="button" role="tab" id="tab-sector" data-tab="sector" aria-controls="panel-sector" aria-selected="false" tabindex="-1">업종</button>
-      <button type="button" role="tab" id="tab-stock" data-tab="stock" aria-controls="panel-stock" aria-selected="false" tabindex="-1">종목</button>
-      <button type="button" role="tab" id="tab-time" data-tab="time" aria-controls="panel-time" aria-selected="false" tabindex="-1">시기</button>
-    </div>
-    <div class="stack" id="stock-body"></div>
-  </section>
-
-  <details class="paper fold" id="method" aria-label="계산 기준과 고지"></details>
-</main>
-
-<footer class="foot" id="foot">
-  <p>그루잡이의 풀이는 전통 명리학의 관점을 정리한 오락과 참고용 자료이며 투자 권유가 아닙니다. 특정 종목을 사거나 팔도록 권하지 않으며, 시세와 실적은 반영하지 않습니다.</p>
-  <p>주식 투자는 원금을 잃을 수 있고, 투자 판단과 그 결과의 책임은 본인에게 있습니다. 그루잡이는 금융회사가 아닙니다.</p>
-  <p>일러스트는 AI로 생성했습니다. 풀이 문장은 미리 써 둔 풀이 사전에서 규칙에 따라 조합합니다.</p>
-</footer>
-
-<!-- 분석 연출: 실제 계산값을 차례로 보여 준다 -->
-<div class="scan" id="scan" hidden>
-  <div class="scan-in">
-    <div class="scan-head">
-      <div class="scan-art" aria-hidden="true">
-        <span class="ring"></span><span class="ring two"></span>
-        <img src="assets/img/mascot-abacus.jpg" width="640" height="640" alt="">
-      </div>
-      <div class="scan-text">
-        <p class="scan-title" id="scan-title" role="status" aria-live="polite">호선생이 명식을 세우고 있습니다</p>
-        <div class="scan-prog" aria-hidden="true"><i id="scan-bar"></i></div>
-        <p class="scan-phase" id="scan-phase">만세력 대조</p>
-      </div>
-    </div>
-    <div class="paper scan-view" id="scan-view" aria-hidden="true"></div>
-    <ol class="scan-log" id="scan-log" aria-hidden="true"></ol>
-    <button class="scan-skip" id="scan-skip" type="button">건너뛰기</button>
-  </div>
+<body data-start="stock">
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+ <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+ <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+ <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2.6"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+ <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4M8 14h.1M12 14h.1M16 14h.1M8 17.5h.1M12 17.5h.1"/></symbol>
+ <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+ <symbol id="i-settings" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h10m5 0h3"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+ <symbol id="i-pick" viewBox="0 0 24 24"><circle cx="9.5" cy="10" r="6.7"/><path d="m14.5 15 6.6 6.5"/></symbol>
+ <symbol id="i-star" viewBox="0 0 24 24"><path d="M10 4Q10 13 2 13q8 0 8 9 0-9 8-9-8 0-8-9ZM18 2q0 5-4 5 4 0 4 4 0-4 4-4-4 0-4-5Z"/></symbol>
+ <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+ <symbol id="i-money" viewBox="0 0 24 24"><circle cx="10.5" cy="13" r="8"/><path d="M10 5c3-3 8-3 10.5 1C23 10 22 14 18 16M8 10.5h5v5H8z"/></symbol>
+ <symbol id="i-building" viewBox="0 0 24 24"><path d="M2 21h20M4 21V6l9-3v18m0-13 7 2v11M7 9h3m-3 4h3m-3 4h3m6-4h1m-1 4h1"/></symbol>
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M2 10C6 10 9 7 12 3c3 4 6 7 10 7l-2 2H4ZM5 12v8m14-8v8M2 20h20M10 20v-5h4v5M12 2v2"/></symbol>
+ <symbol id="i-way" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m16 7-2.5 6.5L7 17l2.5-6.5Z"/></symbol>
+ <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+ <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-1a8 6 0 0 1 16 0v1"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24"><path d="M14 3A9 9 0 1 0 21 15 9 9 0 0 1 14 3Z"/><path d="M19 4v5m-2.5-2.5h5"/></symbol>
+ <symbol id="i-swap" viewBox="0 0 24 24"><path d="M3 8h17l-4-4m5 12H4l4 4"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5m0-9v.3"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5.5 5.5L20 6"/></symbol>
+ <symbol id="land" viewBox="0 0 420 242" preserveAspectRatio="none">
+   <g fill="#ffdf9e"><circle cx="182" cy="14" r="1.2"/><circle cx="260" cy="138" r="1"/><circle cx="396" cy="66" r=".7"/><circle cx="237" cy="33" r=".85"/><circle cx="165" cy="101" r="1.2"/><circle cx="219" cy="52" r="1.5"/><circle cx="181" cy="157" r=".7"/><circle cx="373" cy="11" r=".8"/><circle cx="12" cy="120" r="1"/><path d="M191 34q1 7 6 7-5 1-6 7-1-6-6-7 5 0 6-7M394 21q1 5 5 5-4 1-5 6-1-5-5-6 4 0 5-5M205 124q1 5 5 5-4 1-5 6-1-5-5-6 4 0 5-5"/></g>
+   <g stroke="#ecc98b" fill="none" stroke-width=".8" opacity=".6">
+    <path d="M171 103h47c16 0 16-10 24-11 9-1 14 10 3 10-5 0-6-5 0-5m-56 10h64c12 0 15-7 10-11-4-4-10-2-10-2-8-14-19-8-23-2-5-1-11 4-16 6h-12m26 13h52m-8-8h26"/>
+    <path d="M349 72h45q6-9 14-8c8-16 25-13 30-5m-67 17h31c7 0 4-9 16-8m-31 12h64"/>
+   </g>
+   <path d="M-12 176q24 19 50 21l18-9 24 15 49-18 20 4 33-18 12 2 40-29 14 10 5-3 24 16 16-4 20 12 36-18 16-14 14 3 31-19 30 12v132H-12Z" fill="#30505a" stroke="#76837c" stroke-width=".65"/>
+   <path d="M-6 194l36 9 28-5 18 8 60-10 41 6 36-15 30-4 19-14 63 2 33-18 24 11 42-19v113H-6Z" fill="#213d47" stroke="#998b67" stroke-width=".65"/>
+   <g fill="none" stroke="#ceaa69" opacity=".65" stroke-width=".8">
+    <path d="M-5 208q48-18 99 2t114-3 89 5 139-16M-5 213q48-18 99 2t114-3 89 5 139-16M-5 218q48-18 99 2t114-3 89 5 139-16M-6 223q48-18 99 2t114-3 89 5 139-16M-7 229q48-18 99 2t114-3 89 5 139-16"/>
+   </g>
+ </symbol>
+ <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10 6-4M9 14l6 4"/></symbol>
+</defs>
+</svg>
+<div class="desktop-land" aria-hidden="true"><svg><use href="#land"/></svg></div>
+<div class="layout">
+  <aside class="guide" aria-label="주제별 사주풀이">
+    <p class="guide-label"><span>虎</span> 호선생의 풀이방</p>
+    <h1>호선생의<br><em>사주풀이</em></h1>
+    <p>생년월일을 한 번만 입력하고<br>두 가지 풀이를 오가며 살펴보세요.</p>
+    <div id="shortcuts"></div>
+    <small>예시는 가상 생년월일로 계산합니다.<br>입력한 정보는 이 탭에서만 기억합니다.</small>
+  </aside>
+  <main id="app" class="book" tabindex="-1"></main>
 </div>
-
+<dialog id="sheet" aria-labelledby="sheetHead"></dialog>
+<div id="toast" role="status" hidden></div>
+<dialog id="scan" aria-label="호선생이 풀이 중입니다"></dialog>
+<noscript>이 기기에서 사주를 계산하려면 자바스크립트를 켜 주세요.</noscript>
 <script src="assets/js/engine.js"></script>
 <script src="assets/js/analysis.js"></script>
 <script src="assets/js/content.js"></script>
+<script src="assets/js/regions.js"></script>
 <script src="assets/js/sectors.js"></script>
 <script src="assets/js/stocks.js"></script>
 <script src="assets/js/stocks-all.js"></script>
 <script src="assets/js/stock.js"></script>
 <script src="assets/js/content-stock.js"></script>
+<script src="assets/js/lookup.js"></script>
+<script src="assets/js/mascots.js"></script>
+<script src="assets/js/home-ui.js"></script>
 <script src="assets/js/app.js"></script>
 </body>
 </html>

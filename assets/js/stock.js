@@ -132,7 +132,7 @@
     // 화면에 세 갈래 점수를 함께 보여 주므로, 총점은 반올림한 세 값의 합으로 맞춘다.
     var pa = Math.round(a), pb = Math.round(b), pc = Math.round(c);
     return {
-      code: st.c, name: st.n, market: st.m, listed: st.d, capRank: st.k || st.r || 99999, overseas: st.m !== 'KOSPI' && st.m !== 'KOSDAQ', approxDate: st.a === 1, sectorId: st.s, sectorName: sec ? sec.name : '',
+      code: st.c, name: st.n, market: st.m, listed: st.d, capRank: st.k || null, overseas: st.m !== 'KOSPI' && st.m !== 'KOSDAQ', approxDate: st.a === 1, flagged: st.a === 2, sectorId: st.s, sectorName: sec ? sec.name : '',
       sectorScore: sec ? sec.score : 0, sectorTopEl: sec ? sec.topEl : -1, elements: sec ? sec.elements : [0, 0, 0, 0, 0],
       pillars: st.p.slice(), dayStem: ds, dayBranch: db, dayStemEl: STEM_EL[ds], dayBranchEl: BR_EL[db],
       god: god, relFit: relFit, dayRel: dayRel, stemHap: stemHap, yearRel: yearRel,
@@ -145,45 +145,56 @@
    * k는 국내와 미국을 한 줄로 세운 시가총액 순서다. 점수가 같을 때와 찾기 결과의 순서에만 쓴다.
    */
   function attachAll(stockData, allData) {
-    var by = {}, every = stockData.list.slice();
-    every.forEach(function (st) { by[st.c] = st; st.k = st.r; });
-    ((allData && allData.rows) || []).forEach(function (w) {
-      if (by[w[0]]) { if (w[6]) by[w[0]].k = w[6]; return; }
+    if (!allData || !allData.rows || !allData.rows.length) throw new Error('전체 종목 자료를 불러오지 못했습니다.');
+    var by = Object.create(null), every = [];
+    allData.rows.forEach(function (w) {
+      if (by[w[0]]) throw new Error('중복 종목 ' + w[0]);
       var st = {
         c: w[0], n: w[1], m: allData.markets[w[2]], s: w[3] >= 0 ? allData.sectors[w[3]] : null, d: w[4],
-        p: w[5].split('').map(function (ch) { return parseInt(ch, 36); }), r: 0, a: w[7] || 0, k: w[6] || 99999
+        p: w[5].split('').map(function (ch) { return parseInt(ch, 36); }), a: w[7] || 0, k: w[6] || null
       };
       by[st.c] = st; every.push(st);
     });
+    stockData.asOf = allData.asOf;
     stockData.every = every;
     stockData.allCount = every.length;
     stockData.find = function (code) { return by[code] || null; };
-    if (every.length > stockData.list.length) stockData.pool = every.filter(function (st) { return st.s && !st.a; });
+    stockData.pool = every.filter(function (st) { return st.s && !st.a; });
     return stockData;
   }
-  function rankStocks(p, dec, sectorList, stockData, picks) {
-    var secById = {};
-    sectorList.forEach(function (s) { secById[s.id] = s; });
-    // 다섯을 가리는 후보: 찾아볼 수 있는 전 종목 가운데 업종을 가렸고 날짜가 어림이 아닌 종목(pool). 없으면 기본 종목표.
-    var all = ((stockData && (stockData.pool || stockData.list)) || []).map(function (st) { return stockScore(st, secById[st.s], p, dec); });
-    all.sort(function (a, b) { return b.score !== a.score ? b.score - a.score : a.capRank - b.capRank; });
-    all.forEach(function (s, i) { s.rankAll = i + 1; });
-    // 위에서 다섯. 한 업종에서 둘까지만 올려 한쪽으로 몰리지 않게 한다.
-    var top = [], per = {};
-    for (var i = 0; i < all.length && top.length < 5; i++) {
-      var s = all[i]; per[s.sectorId] = (per[s.sectorId] || 0) + 1;
+  function compareRank(a, b) {
+    return (a.capRank || Infinity) - (b.capRank || Infinity) || (a.code < b.code ? -1 : a.code > b.code ? 1 : 0);
+  }
+  // 국내와 미국을 따로 볼 때에도 통합 목록의 점수·동점 기준과 업종 상한을 유지한다.
+  function selectFive(sorted, market) {
+    var top = [], per = Object.create(null);
+    for (var i = 0; i < sorted.length && top.length < 5; i++) {
+      var s = sorted[i];
+      if ((market === 'kr' && s.overseas) || (market === 'us' && !s.overseas)) continue;
+      per[s.sectorId] = (per[s.sectorId] || 0) + 1;
       if (per[s.sectorId] <= 2) top.push(s);
     }
-    var byCode = {};
-    all.forEach(function (s) { byCode[s.code] = s; });
-    var seen = {}, chosen = [];
-    // 고른 종목은 다섯을 가리는 종목표 밖(코스피·코스닥·뉴욕증시·나스닥 전체)에서도 찾는다. 점수식은 같다.
+    return top;
+  }
+  function rankStocks(p, dec, sectorList, stockData, picks) {
+    var secById = Object.create(null);
+    sectorList.forEach(function (s) { secById[s.id] = s; });
+    // 전체를 같은 식으로 계산한다. 자동 선정에서만 미분류·날짜 어림·유의 표시를 제외한다.
+    var universe = stockData.every || stockData.list, all = [], selected = new Set(picks || []), byCode = Object.create(null);
+    for (var z = 0; z < universe.length; z++) {
+      var st = universe[z], sc = stockScore(st, secById[st.s], p, dec);
+      if (selected.has(st.c)) byCode[st.c] = sc;
+      if (st.s && !st.a) all.push(sc);
+    }
+    all.sort(function (a, b) { return b.score - a.score || compareRank(a, b); });
+    all.forEach(function (s, i) { s.rankAll = i + 1; });
+    var top = selectFive(all, 'all');
+    var seen = Object.create(null), chosen = [];
     (picks || []).forEach(function (code) {
-      var s = byCode[code], ext;
-      if (!s && stockData && stockData.find && (ext = stockData.find(code))) s = stockScore(ext, secById[ext.s], p, dec);
+      var s = byCode[code];
       if (s && !seen[code] && chosen.length < 3) { seen[code] = true; chosen.push(s); }
     });
-    return { total: all.length, asOf: stockData ? stockData.asOf : '', top: top, picks: chosen, all: all };
+    return { evaluated: universe.length, total: all.length, asOf: stockData.asOf, top: top, picks: chosen, all: all };
   }
 
   /* ---------- 열두 달의 기운 ----------
@@ -242,7 +253,7 @@
   }
 
   var API = {
-    analyze: analyzeStock, attachAll: attachAll, GROUP_K: GROUP_K,
+    analyze: analyzeStock, attachAll: attachAll, selectFive: selectFive, GROUP_K: GROUP_K,
     _internals: { investType: investType, sectorScores: sectorScores, stockScore: stockScore, rankStocks: rankStocks, branchRel: branchRel, isStemHap: isStemHap, godOf: godOf, TYPE_T: TYPE_T }
   };
   root.GR_STOCK = API;
