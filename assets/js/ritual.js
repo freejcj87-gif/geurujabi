@@ -524,6 +524,7 @@ function update(v,t){
  g.setTransform(v.px/400,0,0,v.px/400,v.px/2,v.px/2);g.clearRect(-201,-201,402,402);
  g.lineCap='round';g.lineJoin='round';
  g.save();
+ if(v.mode==='bond'){window.HS_BOND_MOTION.draw(v,t,strike);g.restore();return}
  if(v.mode==='saju')sajuFrame(g,v,t);else stockFrame(g,v,t);
  g.restore();readout(v,t);
 }
@@ -537,24 +538,29 @@ function stop(){
 }
 function play(el,mode,opt){
  stop();
- if(reduced.matches||!timings[mode]||typeof el.showModal!=='function')return;
- const stock=mode==='stock',cols=opt.reading.chart.filter(o=>!o.unknown);
+ if(reduced.matches||(!timings[mode]&&mode!=='bond')||typeof el.showModal!=='function')return;
+ let v;
+ const stock=mode==='stock';
+ if(mode==='bond')v=window.HS_BOND_MOTION.setup(el,opt);
+ else{
+ const cols=opt.reading.chart.filter(o=>!o.unknown);
  const forces=opt.reading.forces,top=Math.max(...forces);
  const strong=forces.map((_,i)=>i).filter(i=>forces[i]===top);
  const matches=stock?opt.reading.stock.stocks:null;
  const locks=beat.slice(0,cols.length*2).map((b,i)=>b+(cols.length===3?.11*Math.floor(i/2):0));
- const v={el,mode,cols,forces,strong,tiles:cols.flatMap(p=>[p.stem,p.branch]),
+ v={el,mode,cols,forces,strong,tiles:cols.flatMap(p=>[p.stem,p.branch]),
    codes:stock?stockCodes(opt.stocks,matches):[],
    matches:stock?matches.top.map(s=>A.STEM_H[s.pillars[4]]+A.BR_H[s.pillars[5]]).sort():[],
    image:opt.image,index:opt.index,type:opt.type,sectorCount:opt.sectorCount,
    total:stock?matches.evaluated.toLocaleString('ko-KR'):'',duration:timings[mode],
    hits:0,beats:[...(stock?strikes:locks),stock?3.67:3.68],stage:-1};
+ }
  playing=v;
  try{
    el.classList.add('celestial');el.dataset.mode=mode;
    el.innerHTML=`<div class="ritualBox">
      <svg class="rLand" aria-hidden="true"><use href="#land"/></svg>
-     <div class="rTop"><span class="rBrand">${stock?'주식풀이':'사주풀이'}</span><button class="rSound" type="button" data-act="sound"></button></div>
+     <div class="rTop"><span class="rBrand">${mode==='bond'?'두 사람의 궁합':stock?'주식풀이':'사주풀이'}</span><button class="rSound" type="button" data-act="sound"></button></div>
      <div class="rHeading" aria-live="polite"><h2></h2><p></p></div>
      <canvas class="rStage" aria-hidden="true"></canvas>
      <div class="rBelow"><strong class="rResult" role="status"></strong><div class="rInfo"></div></div>
@@ -568,7 +574,7 @@ function play(el,mode,opt){
    el.showModal();
    const canvas=get('canvas');
    const px=Math.min(900,Math.max(400,Math.ceil(canvas.getBoundingClientRect().width*Math.min(2.5,window.devicePixelRatio||1))));
-   canvas.width=canvas.height=v.px=px;v.g=canvas.getContext('2d');v.dial=makeDial(px);
+   canvas.width=canvas.height=v.px=px;v.g=canvas.getContext('2d');if(mode!=='bond')v.dial=makeDial(px);
    const start=performance.now();
    v.backup=setTimeout(()=>{if(v===playing)stop()},v.duration*1000+360);
    function frame(now){

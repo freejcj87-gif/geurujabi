@@ -1,4 +1,4 @@
-// 공유용 주소는 공개 첫 화면 두 개로 한정한다. 사용자 정보와 현재 URL을 받지 않는다.
+// 첫 화면 초대와 풀이 공유를 분리한다. 현재 주소나 입력 원본을 공유 주소로 사용하지 않는다.
 (function(){
 'use strict';
 // 호선생의 사주풀이 웹 공개 키. 카카오 콘솔에서 두 앱의 공통 도메인으로 제한한다.
@@ -35,11 +35,38 @@ function drawQR(g,product,x,y){
    if(data.charCodeAt(i>>3)&(128>>(i&7)))g.fillRect(x+(i%41)*5,y+Math.floor(i/41)*5,5,5);
  }
 }
-async function copy(product){
- try{await navigator.clipboard.writeText(topics[product].url);return true}catch{return false}
+function message(product,token){
+ const t=topics[product];
+ if(!token)return t;
+ if(token.startsWith('r1.')){
+   const bond=window.HS_BOND,pair=bond.unpack(token,product);
+   if(!pair)throw new Error('올바른 궁합 코드가 아닙니다.');
+   const r=bond.match(pair.a,pair.b,pair.mode);
+   return {url:t.url+'#'+product+'/bond/'+token,title:r.p.alias+' ♥ '+r.q.alias+' · '+r.mode.name+' 궁합',
+     description:r.story.title+'. 두 사람이 서로에게 힘이 되는 순간을 확인해 보세요.',
+     button:'우리 궁합 보기',image:'bond.jpg'};
+ }
+ const duo=window.HS_TOGETHER,profile=duo.decode(token,product);
+ if(!profile)throw new Error('올바른 풀이 코드가 아닙니다.');
+ const d=duo.describe(profile,product);
+ if(profile.ask){
+   const label=window.HS_BOND.modes[profile.mode||0].name;
+   return {url:t.url+'#'+product+'/with/'+token,title:'나와 '+label+' 궁합 볼래요?',
+     description:'내 사주 풀이를 보냈어요. 생일과 시간만 더하면 두 사람의 이야기가 펼쳐져요.',
+     button:'사주 보고 궁합 풀기',image:'bond.jpg'};
+ }
+ return {
+   url:t.url+'#'+product+'/with/'+token,
+   title:(profile.example?'예시':'내')+' 사주 풀이 · '+d.name+(d.title?' · '+d.title:''),
+   description:d.image+'의 기운을 타고났어요. 내 풀이를 보고 우리 둘의 궁합도 확인해 보세요.'+(product==='stock'?' 오락용 풀이이며 투자 권유가 아닙니다.':''),
+   button:'풀이와 궁합 보기',image:profile.kind?'og.jpg':'bond.jpg'
+ };
 }
-function shareLink(product){
- const {title,description,url}=topics[product];
+async function copy(product,token){
+ try{await navigator.clipboard.writeText(message(product,token).url);return true}catch{return false}
+}
+function shareLink(product,token){
+ const {title,description,url}=message(product,token);
  return navigator.share({title,text:description,url});
 }
 // 도메인이 일치하고 공개 키가 설정된 경우에만 초대창을 열 때 로드한다.
@@ -66,13 +93,13 @@ function prepareKakao(){
  }
  return pending;
 }
-function sendKakao(product){
- const t=topics[product],link={mobileWebUrl:t.url,webUrl:t.url};
+function sendKakao(product,token){
+ const t=message(product,token),link={mobileWebUrl:t.url,webUrl:t.url};
  return window.Kakao.Share.sendDefault({
    objectType:'feed',
-   content:{title:t.title,description:t.description,imageUrl:t.url+'assets/img/og.jpg',imageWidth:1200,imageHeight:630,link},
+   content:{title:t.title,description:t.description,imageUrl:topics[product].url+'assets/img/'+(t.image||'og.jpg'),imageWidth:1200,imageHeight:630,link},
    buttons:[{title:t.button,link}]
  });
 }
-window.HS_INVITE=Object.freeze({address,syncMeta,drawQR,copy,shareLink,configured,prepareKakao,sendKakao,details:product=>topics[product]});
+window.HS_INVITE=Object.freeze({address,syncMeta,drawQR,copy,shareLink,configured,prepareKakao,sendKakao,message,details:product=>topics[product]});
 })();
