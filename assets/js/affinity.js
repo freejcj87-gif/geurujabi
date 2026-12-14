@@ -87,7 +87,7 @@ const axisAdvice=[
  ['말이 잘 통할수록 결론 전에 서로가 들은 뜻을 확인해 보세요.','대답을 재촉하기보다 말할 시간을 번갈아 가져 보세요.','오해가 생기면 문자보다 목소리로 다시 이야기해 보세요.'],
  ['함께 누리고 싶은 일에 이름을 붙이면 비용 이야기가 쉬워져요.','함께 쓰는 돈과 각자의 몫을 먼저 나눠 말해 보세요.','금액을 정하기 전에 돈을 쓰는 이유부터 맞춰 보세요.'],
  ['잘 맞는 일상을 오래 지킬 작은 습관을 정해 보세요.','주말 하루에 같이 보낼 시간과 각자 쉴 시간을 나눠 보세요.','하루 중 절대 방해받고 싶지 않은 시간대를 알려 주세요.'],
- ['일을 마치고 서로의 숨은 수고를 하나씩 찾아보세요.','처음 맡는 일은 작은 단위로 나눠 한 번씩 바꿔 보세요.','결정을 내릴 사람과 검토할 사람을 따로 정해 보세요.']
+ ['일을 마치고 서로의 숨은 수고를 하나씩 찾아보세요.','처음 맡는 일은 작은 단위로 나눠 한 번씩 바꿔 보세요.','결정할 사람과 검토할 사람을 따로 정해 보세요.']
 ];
 const gestures=[
  ['상대의 다음 도전을 응원해요','질문 하나로 이야기를 시작해요','앞으로 필요한 일을 내다봐요','새로운 일상을 먼저 제안해요','첫 시도를 이끌어요'],
@@ -162,10 +162,14 @@ function axisCard(a,b,p,q,i,base){
  const habit=(actor,offer)=>i===0?actor.care:i===2?actor.money:gestures[offer.i][i];
  const direction=tied?'서로 주고받아요':giver.alias+' → '+receiver.alias;
  const detail=['마음을 돌보는 인성','말과 표현의 식상','재물을 다루는 재성','일상을 나누는 비겁','일의 기준을 세우는 관성'][i];
+ const from=x.score>=y.score?a:b;
+ // 일간과 최강 오행은 별도 근거다. 기존 링크의 채점과 주고받는 방향은 유지한다.
+ const source=has(from,best.i)&&from.first!==best.i&&from.second!==best.i
+   ?giver.alias+'에게 강한 ':giver.alias+(elOf(from)===best.i?'의 일간에 담긴 ':'의 명식에 있는 ');
  const reason=tied?'두 사람이 보태는 힘이 비슷해요. 역할을 번갈아 맡아도 좋아요.':
    best.field?`${giver.alias}의 ${elm(best.i)} 기운은 ${receiver.alias}에게 ‘${detail}’에 해당해요.`:
-   best.need?`${giver.alias}에게 강한 ${elm(best.i)} 기운이 ${receiver.alias}에게 필요한 기운과 겹쳐요.`:
-   `${giver.alias} 쪽에서 일간과 가장 강한 오행이 ${elm(best.i)} 기운으로 모여요.`;
+   best.need?`${source}${elm(best.i)} 기운이 ${receiver.alias}에게 필요한 기운과 겹쳐요.`:
+   `${giver.alias}의 가장 강한 오행 중 하나인 ${elm(best.i)} 기운을 이 분야에 보탤 수 있어요.`;
  return {name:axes[i],score,direction,reason,advice:axisAdvice[i][score>=80?0:score>=66?1:2],
    giveA:habit(p,x),giveB:habit(q,y),driver:tied?2:x.score>y.score?0:1};
 }
@@ -180,6 +184,7 @@ function match(a,b,index=0){
  const daily=detail?branch.score:stem;
  const base=[(stem+daily)/2,stem,supply,daily,(supply+stem)/2];
  const cards=axes.map((_,i)=>axisCard(a,b,p,q,i,base[i]));
+ if(index===2||index===3)cards[0].name=index===2?'우정':'신뢰';
  const score=limit(cards.reduce((sum,x,i)=>sum+x.score*mode.weights[i]/100,0));
  const high=cards.reduce((prev,c,i)=>c.score>cards[prev].score?i:prev,0);
  const low=cards.reduce((prev,c,i)=>c.score<cards[prev].score?i:prev,0);

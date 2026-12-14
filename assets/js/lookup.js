@@ -2,14 +2,15 @@
 (function(root){
 'use strict';
   var LETTER = { a: '에이', b: '비', c: '씨', d: '디', e: '이', f: '에프', g: '지', h: '에이치', i: '아이', j: '제이', k: '케이', l: '엘', m: '엠', n: '엔', o: '오', p: '피', q: '큐', r: '알', s: '에스', t: '티', u: '유', v: '브이', w: '더블유', x: '엑스', y: '와이', z: '제트', '&': '앤' };
+  // 회사명 변경·약칭을 종목코드에 연결한다.
   var ALIAS = {
-    'NAVER': ['네이버'], '삼성전자': ['삼전'], 'SK하이닉스': ['하닉', '에스케이하이닉스'], '현대차': ['현대자동차', '현차'], '기아': ['기아차', '기아자동차'],
-    'LG에너지솔루션': ['엘지엔솔', 'LG엔솔', '엔솔'], '삼성바이오로직스': ['삼바', '삼성바이오'], 'S-Oil': ['에쓰오일', '에스오일', 'soil'], 'SK텔레콤': ['SKT', '에스케이티'],
-    'POSCO홀딩스': ['포스코홀딩스', '포스코', '포홀'], '한국전력': ['한전'], 'NC': ['엔씨소프트', 'NCSOFT'], 'KB금융': ['국민은행', 'KB국민'], '신한지주': ['신한금융', '신한은행'],
-    '하나금융지주': ['하나은행'], '우리금융지주': ['우리은행'], '카카오뱅크': ['카뱅'], 'LS ELECTRIC': ['LS일렉트릭', '엘에스일렉트릭', 'LS산전'], 'HL만도': ['만도'],
-    '삼성E&A': ['삼성엔지니어링', '삼성이앤에이'], 'HD한국조선해양': ['한국조선해양', '현대중공업지주'], 'LG씨엔에스': ['LGCNS', '엘지씨엔에스'], 'KT&G': ['케이티앤지', '담배인삼공사'],
-    'HD현대중공업': ['현대중공업', '현중'], 'LG화학': ['엘화'], 'LG생활건강': ['엘지생건', 'LG생건', '생건'], '삼성SDI': ['삼성에스디아이'], '한화에어로스페이스': ['한화에어로', '한에어'],
-    '두산에너빌리티': ['두빌', '두산중공업'], 'HMM': ['현대상선', '흠'], 'KT': ['한국통신'], 'LG유플러스': ['유플러스', 'LGU+', '엘지유플'], '셀트리온': ['셀트'], 'DL이앤씨': ['대림산업', 'DL E&C']
+    '035420': ['NAVER','네이버'], '005930': ['삼성전자','삼전'], '000660': ['SK하이닉스','하닉', '에스케이하이닉스'], '005380': ['현대차','현대자동차', '현차'], '000270': ['기아','기아차', '기아자동차'],
+    '373220': ['LG에너지솔루션','엘지엔솔', 'LG엔솔', '엔솔'], '207940': ['삼성바이오로직스','삼바', '삼성바이오'], '010950': ['S-Oil','에쓰오일', '에스오일', 'soil'], '017670': ['SK텔레콤','SKT', '에스케이티'],
+    '005490': ['POSCO홀딩스','포스코홀딩스', '포스코', '포홀'], '015760': ['한국전력','한전'], '036570': ['NC','엔씨소프트', 'NCSOFT'], '105560': ['KB금융','국민은행', 'KB국민'], '055550': ['신한지주','신한금융', '신한은행'],
+    '086790': ['하나금융지주','하나은행'], '316140': ['우리금융지주','우리은행'], '323410': ['카카오뱅크','카뱅'], '010120': ['LS ELECTRIC','LS일렉트릭', '엘에스일렉트릭', 'LS산전'], '204320': ['HL만도','만도'],
+    '028050': ['삼성E&A','삼성엔지니어링', '삼성이앤에이'], '009540': ['HD한국조선해양','한국조선해양'], '064400': ['LG씨엔에스','LGCNS', '엘지씨엔에스'], '033780': ['KT&G','케이티앤지', '담배인삼공사'],
+    '329180': ['HD현대중공업','현대중공업', '현중'], '051910': ['LG화학','엘화'], '051900': ['LG생활건강','엘지생건', 'LG생건', '생건'], '006400': ['삼성SDI','삼성에스디아이'], '012450': ['한화에어로스페이스','한화에어로', '한에어'],
+    '034020': ['두산에너빌리티','두빌', '두산중공업'], '011200': ['HMM','현대상선', '흠'], '030200': ['KT','한국통신'], '032640': ['LG유플러스','유플러스', 'LGU+', '엘지유플'], '068270': ['셀트리온','셀트'], '375500': ['DL이앤씨','대림산업', 'DL E&C']
   };
   /* 미국 종목의 한글 이름(티커 기준). 손으로 넣은 것이라 큰 종목만 있다. */
   var US_K = {};
@@ -28,25 +29,32 @@
     var i = x.indexOf(' '); US_K[x.slice(0, i)] = x.slice(i + 1).split(',');
   });
   var CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
-  function skey(v) { return String(v || '').toLowerCase().replace(/[\s\-.,·+()]/g, ''); }
+  function skey(v) { return String(v || '').replace(/[！-～]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).toLowerCase().replace(/[\s\-.,·+()]/g, ''); }
   function sread(k) { return k.replace(/[a-z&]/g, function (ch) { return LETTER[ch] || ch; }); }
   function scho(k) {
     return k.replace(/[\uac00-\ud7a3]/g, function (ch) { return CHO.charAt(Math.floor((ch.charCodeAt(0) - 0xac00) / 588)); });
   }
   function sindex(st) {
     if (st._ix) return st._ix;
-    var name = skey(st.n), alias = (ALIAS[st.n] || []).concat(US_K[st.c] || []).map(skey);
-    st._ix = { name: name, code: skey(st.c), alias: alias, read: sread(name), cho: scho(sread(name)) + '|' + alias.map(scho).join('|') };
+    var name = skey(st.n), domestic = /^KO/.test(st.m);
+    var alias = [...new Set(((domestic ? ALIAS[st.c] : US_K[st.c]) || []).map(skey))];
+    const korean=[st.n,...alias].filter(x=>/[가-힣]/.test(x)).map(x=>scho(sread(skey(x))));
+    st._ix = {name,code:skey(st.c),alias,domestic,read:domestic?sread(name):name,cho:korean};
     return st._ix;
   }
 function find(stocks,input,exclude,limit=6){
-    const q=skey(input);if(!q)return [];
-    const read=sread(q),initials=/^[\u3131-\u314e]+$/.test(q),found=[];
+    const raw=String(input||'').trim(),usOnly=raw.startsWith('$');
+    const q=skey(usOnly?raw.slice(1):raw);if(!q)return [];
+    const read=sread(q),initials=/^[ㄱ-ㅎ]+$/.test(q),found=[];
     for(const z of stocks){
       if(exclude.includes(z.c))continue;
       const idx=sindex(z),all=[idx.name,idx.code,...idx.alias];
-      const level=idx.code===q?0:all.includes(q)?1:all.some(x=>x.startsWith(q))?2:all.some(x=>x.includes(q))?3:idx.read.includes(read)?4:initials&&idx.cho.includes(q)?5:6;
-      if(level<6)found.push({z,level});
+      if(usOnly&&idx.domestic)continue;
+      // 국내 명칭과 미국 티커가 겹치면 양쪽을 나란히 보여 주고 사용자가 결정한다.
+      const level=initials ? (idx.cho.includes(q)?0:idx.cho.some(x=>x.startsWith(q))?1:idx.cho.some(x=>x.includes(q))?2:9)
+        :idx.domestic&&(all.includes(q)||idx.read===q)?0:idx.code===q?1:all.includes(q)?2:
+          all.some(x=>x.startsWith(q))?3:all.some(x=>x.includes(q))?4:idx.domestic&&idx.read.includes(read)?5:9;
+      if(level<9)found.push({z,level});
     }
     found.sort((a,b)=>a.level-b.level||(a.z.k||Infinity)-(b.z.k||Infinity)||(a.z.c<b.z.c?-1:a.z.c>b.z.c?1:0));
     return found.slice(0,limit).map(x=>x.z);

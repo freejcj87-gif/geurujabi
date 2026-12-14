@@ -1,0 +1,239 @@
+/* 인연잡이 · 편지와 모임 */
+.homeCircle{display:grid;place-items:center;margin:12px 14px 0}
+.homeCircle button,.roomBack,.bookTools button{display:flex;align-items:center;justify-content:center;color:#ffdda1;min-height:44px;font-weight:650;font-size:14px}
+.homeCircle button{background:#ffffff0c;border:1px solid #efcb8c40;border-radius:12px;gap:6px;width:100%}
+.taste{border-block:1px solid var(--line);padding-block:15px;margin:17px 0 12px;text-align:left}
+.tasteTop,.bookTools,.pageLine,.roomOptions{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.tasteTop b{font:800 16px/1.4 var(--serif)}
+.tasteTop span{font-size:12px;color:var(--muted);text-align:right}
+.tasteTabs{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:4px;padding:4px;margin:10px 0;border-radius:11px;background:var(--tint)}
+.tasteTabs button{border-radius:8px;min-height:40px;font-size:13.5px;color:var(--ink);font-weight:750}
+.tasteTabs button[aria-pressed=true]{background:var(--active);color:#fff}
+.tasteTabs button[data-heat="1"][aria-pressed=true]{background:#ac4827}
+.tasteTabs button[data-heat="2"][aria-pressed=true]{background:#811f35}
+.taste p{line-height:1.75;font-weight:600;color:var(--ink);font-size:14px}
+.taste small{display:block;margin-top:6px;color:var(--muted);font-size:13px}
+.dailyBtn,.circleJump,.manualBtn{display:flex;gap:12px;align-items:center;text-align:left;width:100%;border-radius:14px;overflow:hidden}
+.dailyBtn{color:var(--ink);padding:10px 12px;background:var(--tint);font-size:15px;font-weight:750;margin:12px 0}
+.dailyBtn>span{background:var(--active);color:var(--ivory);padding:6px 9px;border-radius:50%;font:800 20px var(--serif)}
+.dailyBtn>div,.circleJump>span{flex:1}
+.dailyBtn small,.circleJump small{display:block;font-family:var(--body);font-size:12px;margin-top:3px;font-weight:500}
+.dailyBtn small{color:var(--muted)}
+.circleJump{width:calc(100% - 28px);margin:12px auto 0;padding-right:10px;color:#ffe8c0;background:linear-gradient(105deg,#283c38,#174846);font:800 17px var(--serif);border:1px solid #edc48a66}
+.circleJump img{width:32%;height:62px;object-fit:cover;mask-image:linear-gradient(to right,#000 78%,transparent)}
+.circleJump small{margin:0 0 3px;color:#caf3df}
+.replyBtn{margin:10px 0 0}
+.replyLetter,.manualBtn{margin:14px 0;background:var(--grain),linear-gradient(120deg,#143738,#28574d);color:#fff1dd;box-shadow:0 5px 14px #3210171e}
+.manualBtn{display:block;position:relative;text-align:center;isolation:isolate;padding:0 0 18px}
+.manualBtn img{width:100%;display:block;aspect-ratio:2.5;object-fit:cover;mask-image:linear-gradient(#000 68%,transparent)}
+.manualBtn span{display:block;margin-top:-12px;position:relative}
+.manualBtn strong{display:block;font:800 22px/1.5 var(--serif);margin:4px 0}
+.manualBtn small,.replyLetter small{color:#fbd994;font-weight:700;font-size:13px}
+.manualBtn em{font-size:13px;color:#e7f7e9}
+.replyLetter{border:1px solid #f2c888;border-radius:15px;padding:20px}
+.replyLetter h2{margin:5px 0 7px;font-size:20px}
+.replyLetter .link{color:#ffdc9a;margin-top:6px;min-height:44px}
+.replyBox label,.roomInfo label,.allPairs label,.guests label{display:block;margin-top:13px;margin-bottom:6px;font-weight:700}
+.replyBox .ctl,.circleWrap .ctl,.bookIndex .ctl{width:100%;min-height:45px;background:#fffaf1}
+#replyQuote{background:var(--grain),var(--tint);border-radius:14px;padding:16px;margin:15px 0 10px;font:700 17px/1.75 var(--serif);color:var(--ink)}
+.replyBox .mainbtn{margin-top:15px}
+.launchText h3{margin-top:16px;font-size:17px}
+.launchText p{margin-top:8px;font:400 14px/1.75 var(--body)}
+/* 오늘의 운세. 두 앱에서 같은 비취색 점수판을 표시한다. */
+#sheet[open]:has(#morningBody),#sheet[open]:has(.dayForm){
+ width:min(95%,460px);max-width:calc(100% - 18px);max-height:94vh;max-height:94dvh;padding:8px 16px max(16px,env(safe-area-inset-bottom));
+ --active:#13584e;--tint:#e1eee7;--ink:#242c2a;--muted:#635f56;--line:#daceb4;--bronze:#805320
+}
+#sheet:has(#morningBody)>.between,#sheet:has(.dayForm)>.between{
+ position:sticky;top:-8px;z-index:2;background:var(--grain),var(--pale);margin:0 -5px;padding:2px 6px
+}
+#sheet:has(#morningBody) h2{font-size:21px}
+.dayUser,.dayUser button,.luckGuideTop,.luckHero,.luckTopics strong,.luckThings b{display:flex;align-items:center}
+.dayUser{justify-content:space-between;gap:4px;font-size:13px;font-weight:650;color:var(--muted);min-height:32px;margin-top:3px}
+.dayUser button{font-weight:800;color:var(--active);min-height:39px;padding:0 11px;border-radius:10px;border:1px solid #a0b9a9;background:#eef6ee;gap:6px}
+.dayUser button span{font:22px/1 var(--body)}
+.dayUser small{font-size:12px}
+.dayTabs{grid-template-columns:repeat(3,1fr);padding:3px;margin:8px 0 10px;background:#ebe4d6}
+.dayTabs button{min-height:36px;font-size:14px}
+.luckHero{position:relative;isolation:isolate;overflow:hidden;gap:clamp(9px,3vw,16px);padding:10px 13px 10px 10px;border-radius:17px;color:#fff9e8;background:var(--grain),radial-gradient(ellipse at 10% 22%,#286355,transparent 70%),linear-gradient(135deg,#17483f,#092f30);box-shadow:inset 0 0 0 1px #c3ac774d}
+.luckHero:before,.luckHero:after{content:"";position:absolute;z-index:-1;pointer-events:none}
+.luckHero:before{inset:0;background:repeating-radial-gradient(ellipse 55% 40% at 89% 127%,transparent 0 8px,#ffd78226 9px,transparent 10px);mask-image:linear-gradient(transparent 56%,#000);transform:rotate(-5deg)}
+.luckHero:after{border:1px solid #ffe2a34a;inset:6px;border-radius:12px}
+.luckDial{position:relative;flex:0 0 36%;max-width:133px;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#ffe5a3;font-variant-numeric:tabular-nums}
+.luckDial svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#fce7a929;stroke-width:4}
+.luckDial .dialMarks{stroke:#f5dba496;stroke-width:4.8;stroke-dasharray:.8 4.96}
+.luckDial .dialProgress{stroke:#ffda83;stroke-linecap:round;animation:luckSweep .7s ease-out both}
+@keyframes luckSweep{from{stroke-dasharray:0 100}}
+.luckDial>span{font:700 13px/1.1 var(--serif);letter-spacing:.06em;color:#fff4d5}
+.luckDial strong{font:800 clamp(36px,11vw,49px)/1.05 Georgia,var(--serif);letter-spacing:-.035em}
+.luckDial small{font:700 13px/1 var(--body);letter-spacing:0;margin-left:3px}
+.luckIntro{position:relative;flex:1;padding:5px 0}
+.luckIntro>p:first-child{font-size:12px;letter-spacing:.025em;color:#ffe2a2}
+.luckIntro h3{margin:5px 0;font-size:clamp(17px,4.75vw,21px);color:#fff9e8;text-wrap:balance}
+.luckIntro p:last-child{font-size:13px;line-height:1.6;color:#e0efe7}
+.luckIntro b{color:#ffdc83}
+.luckTopics,.luckThings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.luckLabel{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:10px 1px 6px;font-size:14px}
+.luckLabel span{font-size:12px;color:var(--muted)}
+.luckTopics{gap:6px;margin:0 0 7px}
+.luckTopics button{padding:6px 1px;border:1px solid #e1d6c2;border-radius:12px;background:#fffdf6;text-align:center;min-height:62px;box-shadow:0 2px 4px #5d451008}
+.luckTopics button>span{color:var(--muted);font-weight:650;font-size:13px;display:block;line-height:1.35}
+.luckTopics strong{justify-content:center;margin-top:4px;font:800 23px/1.05 var(--body);font-variant-numeric:tabular-nums;color:#15584d;letter-spacing:-.045em}
+.luckTopics strong small{margin:4px 0 0 2px;font-size:12px;font-weight:600}
+.luckTopics svg{width:17px;height:17px;margin-right:5px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round}
+.luckTopics [aria-pressed=true]{background:#14594f;border-color:#14594f;box-shadow:0 3px 6px #0e38271c}
+.luckTopics [aria-pressed=true]>span,.luckTopics [aria-pressed=true] strong{color:#fffbee}
+.luckTopics [aria-pressed=true] svg{color:#ffd890}
+.luckAdvice{border-left:3px solid #478377;background:#e5eee6;padding:9px 12px 11px;border-radius:0 10px 10px 0;font:500 14px/1.6 var(--body);color:#293e34}
+.luckAdvice b,.luckFold b{display:block;margin-bottom:2px;font-weight:750;color:#125247;font-size:13px}
+.luckGuide{padding:12px 14px;margin:10px 0 11px;border:1px solid #dec79f;border-radius:15px;background:var(--grain),linear-gradient(120deg,#fff9e9,#f9edd3);color:#3b2e1d}
+.luckGuideTop{gap:9px}
+.luckSeal{display:grid;place-items:center;border:1px solid #9a5a31;outline:1px solid #e5c892;outline-offset:-3px;border-radius:6px;background:#874625;color:#fff0cc;font:800 21px var(--serif);height:36px;flex:0 0 35px;transform:rotate(-4deg)}
+.luckGuide h3{font-size:17px;text-wrap:balance}
+.luckGuide em{color:#90451a}
+.luckThings{margin:11px -3px 9px;padding:8px 0;border-block:1px solid #c3a57072;text-align:center}
+.luckThings div+div{border-left:1px solid #c3a57072}
+.luckThings small{display:block;font-size:12px;color:#6d5841}
+.luckThings b{justify-content:center;font-size:16px;gap:5px;line-height:1.5}
+.luckThings i{width:13px;height:13px;border-radius:50%;border:1px solid #301a1445}
+.luckCompass{width:17px;height:17px;fill:#7c471e}
+.luckCompass circle{fill:none;stroke:#7c471e;stroke-width:1.5}
+.luckTip{font-weight:650;font-size:14px;line-height:1.6}
+.luckReason{margin-top:3px;color:#705636;font-size:13px;line-height:1.55}
+.luckFold{border-bottom:1px solid var(--line);padding:0 2px;font-size:14px}
+.luckFold>summary{cursor:pointer;font-weight:700;padding:13px 0}
+.luckFold>p{line-height:1.7;margin-bottom:12px}
+.luckNotice{font-size:12px;margin:12px 0 0}
+.dayForm .formbox{margin:6px 0;padding:14px;box-shadow:none}
+.dayForm .pairCount{color:#13584f;background:#deeee3}
+.dayForm .topline{margin-bottom:10px}
+.dayForm .topline h2{font-size:17px}
+.dayForm .entryhint{font-size:12px}
+@media(max-width:365px){
+ #sheet[open]:has(#morningBody),#sheet[open]:has(.dayForm){padding-inline:10px}
+ .luckHero{gap:8px;padding-inline:8px 10px}
+ .luckIntro h3{font-size:16px}
+ .luckIntro p:last-child,.luckIntro>p:first-child{font-size:12px}
+ .luckTopics button>span{font-size:12px}
+ .luckTopics svg{width:15px;height:15px;margin-right:4px}
+ .luckTopics strong{font-size:21px}
+ .luckGuide{padding-inline:10px}
+ .luckGuide h3{font-size:16px}
+ .luckThings b{font-size:14px}
+ .dayForm .formbox{padding-inline:10px}
+}
+@media(prefers-reduced-motion:reduce){.luckDial .dialProgress{animation:none}}
+.launchText .ck{min-height:46px}
+.circleWrap>img{width:100%;aspect-ratio:2.15;object-fit:cover;display:block;mask-image:linear-gradient(#000 80%,transparent)}
+.circleWrap>.subarea:first-of-type{margin-top:-18px;position:relative}
+.circleWrap h1{font-size:25px;margin:4px 0}
+.circleWrap h1 small{color:var(--muted);font:600 15px var(--body)}
+.circleWrap .shareOutline,.circleWrap .mainbtn{margin-top:12px}
+.circleWrap .link{min-height:42px;margin:5px auto 0}
+.circleWrap .link:only-child{margin-inline:0}
+.circleWrap .roomBack{margin-top:22px}
+#roomStatus{font-size:14px;color:#ffdcaa;padding:8px 20px;text-align:center}
+.circleWrap .roomInfo label.ck{display:flex;align-items:flex-start;line-height:1.5;font-size:14px;gap:9px;cursor:pointer;margin-bottom:0;min-height:42px}
+.roomInfo label.ck input{min-width:19px;flex-shrink:0}
+.guestList{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.guestList span{padding:6px 12px;background:#f4ded6;border-radius:30px;font-size:14px;font-weight:750}
+.guests summary,.circleNote summary,.allPairs summary{cursor:pointer;padding:12px 0;color:var(--jade);font-weight:750;min-height:44px}
+.guests summary:after,.circleNote summary:after,.allPairs summary:after{content:'＋';float:right}
+.circleWrap details[open]>summary:after{content:'−'}
+.circleAwards ol{list-style:none;margin-top:8px}
+.circleAwards li{display:flex;align-items:flex-start;gap:14px;border-bottom:1px solid var(--line);padding:15px 0}
+.circleAwards li i{flex-shrink:0;background:#22574d;color:#ffdda0;width:34px;height:34px;border-radius:50%;font:700 16px/34px var(--serif);text-align:center}
+.circleAwards h3{font-size:20px;margin:2px 0 5px}
+.circleAwards small{font-weight:700;color:var(--jade);font-size:13px}
+.circleAwards li p,.circleNote,.allPairs p,.allRoles span{font-size:14px;line-height:1.75;color:#633f40}
+.circleWrap details{margin-top:8px}
+.allPairs details,.allRoles p{border-top:1px solid var(--line);margin-top:12px}
+.allPairs summary b{color:#175147;margin-left:6px}
+.allRoles p{padding-top:12px}
+.allRoles span{display:block}
+@media (prefers-reduced-motion:no-preference){
+ .taste [aria-live],.replyLetter,.circleAwards li,.manualBtn img{animation:hsIn .36s ease-out both}
+ .circleAwards li:nth-child(2){animation-delay:.07s}
+ .circleAwards li:nth-child(3){animation-delay:.14s}
+ .circleAwards li:nth-child(n+4){animation-delay:.21s}
+ @keyframes hsIn{from{opacity:.1;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+}
+/* 한 쌍을 위한 열 장의 이야기 */
+.guidebook{padding:0 12px 15px}
+.bookTools{padding:0 7px}
+.leaf{color:#36212a;background:var(--grain),linear-gradient(125deg,#fffcf3,#fff1e0);padding:22px 20px;border-radius:12px;margin-bottom:16px;box-shadow:inset 0 0 0 4px #fff6ed,inset 0 0 0 5px #b68a5966,0 5px 13px #230d1d50}
+.pageLine{color:#926136;border-bottom:1px solid #ad76395c;padding-bottom:10px;font:bold 12px var(--body);letter-spacing:.015em}
+.pageLine i{font-style:normal;font-family:var(--serif);letter-spacing:.06em}
+.jacket{text-align:center;padding-top:24px}
+.jacket p{font-size:13.5px;color:#704852;letter-spacing:.025em}
+.jacket h1{font:800 clamp(21px,6.7vw,30px)/1.35 var(--serif);margin:7px 0 20px;color:#792e3a;text-wrap:balance}
+.jacket h2{font-size:21px;color:#174f4a;margin:15px 0 4px}
+.jacket img{width:100%;display:block;border-radius:6px;aspect-ratio:1.905;object-fit:cover}
+.bookQuote{color:#823248;font:800 17px/1.7 var(--serif);text-align:center;margin:16px auto;text-wrap:balance}
+.fiveRows{margin:14px auto}
+.fiveRows>div{display:grid;grid-template-columns:30px minmax(30px,1fr) 41px minmax(0,1.75fr);align-items:center;gap:7px;font-size:13px;padding-block:4px}
+.fiveRows i{background:#ead9c9;height:6px;border-radius:4px;overflow:hidden}
+.fiveRows b{display:block;background:#2b635b;height:100%}
+.fiveRows small{font-size:12px;text-align:right}
+.fiveRows strong{text-align:right;color:#8e304b}
+.guidebook .basis{color:#76565b;font-size:12.5px;line-height:1.65;margin-top:12px}
+.bookPrice{text-align:center;color:#135349;font-size:13px;font-weight:750;margin:14px 0 4px}
+.bookIndex{display:flex;align-items:center;gap:9px;color:#ffe2ae;padding:0 4px;margin-bottom:16px;font-size:14px}
+.bookIndex label{flex-shrink:0}
+.bookIndex select{flex:1;color:var(--ink);min-width:0}
+.case{padding-top:22px;scroll-margin-top:15px}
+.case+.case{margin-top:23px;border-top:1px solid #d9bda6}
+.guidebook .case h2{display:flex;align-items:baseline;gap:9px;font-size:21px;letter-spacing:-.045em;color:#783044}
+.case h2 em{font-family:Georgia,serif;font-size:17px;color:#9a6534}
+.guidebook .case h3{font:700 16px/1.55 var(--serif);margin:12px 0 6px;color:#14524b}
+.case>p{font-size:14.5px;line-height:1.8}
+.duet{margin:13px 0;padding:12px 0;border-block:1px dashed #d5b69a;display:grid;gap:8px}
+.duet>div{display:grid;grid-template-columns:minmax(51px,auto) minmax(0,1fr);gap:8px;line-height:1.65;font-size:14px}
+.duet b{color:#8e3551;max-width:64px}
+.duet div+div b{color:#14524b}
+.case .mission{padding:13px 14px;background:#f3dfd7;border-radius:8px;font-size:14px}
+.mission b{display:block;font-size:12px;color:#8b3046;margin-bottom:4px}
+.weekList{margin:17px 0}
+.weekList label{display:flex;align-items:flex-start;gap:9px;border-bottom:1px solid var(--line);padding:12px 0;font-size:14px}
+.weekList b{flex-shrink:0;color:var(--jade)}
+.weekList input{width:19px;height:19px;flex-shrink:0;accent-color:#22574d}
+.noteLines{font:15px/28px var(--body);resize:vertical;width:100%;border:none;margin:0;color:var(--ink);padding:0;height:112px;background:repeating-linear-gradient(transparent 0 27px,#d9bda6 27px 28px)}
+.endBook{color:#ffedc7;display:grid;gap:10px;text-align:center}
+.endBook .shareOutline{background:#fce8cf;color:var(--ink)}
+@media(max-width:354px){
+ .leaf{padding:17px 14px}
+ .tasteTabs button{font-size:12.5px}
+ .tasteTop span{max-width:52%}
+ .circleJump{gap:7px;font-size:15px}
+ .manualBtn strong{font-size:19px}
+ .guidebook .case h2{font-size:19px}
+}
+@page{size:A4;margin:0}
+@media print{
+ html,body.bondTheme{overflow:visible;background:#fff!important;padding:0}
+ body.bondTheme .guide,body.bondTheme .desktop-land,body.bondTheme .mast,body.bondTheme #toast,body.bondTheme .foot,.bookTools,.bookIndex,.endBook,body.bondTheme .book:before{display:none!important}
+ body.bondTheme .layout,body.bondTheme .book,body.bondTheme .guidebook{display:block;max-width:none;margin:0;padding:0;min-height:0;width:100%;border:0;overflow:visible;box-shadow:none;border-radius:0;background:none}
+ .guidebook{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .guidebook .leaf{break-after:page;min-height:296.5mm;margin:0;padding:16mm 18mm;background:linear-gradient(147deg,#fffdf5,#fff5e6);border-radius:0;position:relative;box-shadow:none}
+ .guidebook .leaf:before{content:'';inset:8mm;position:absolute;pointer-events:none;border:1px solid #bb966569}
+ .guidebook .leaf:last-of-type{break-after:auto}
+ .guidebook .pageLine{font-size:14px;padding-bottom:14px}
+ .guidebook .jacket h1{font-size:37px;margin:7px 0 23px}
+ .guidebook .jacket h2{font-size:26px}
+ .guidebook .jacket p{font-size:16px}
+ .guidebook .bookQuote{font-size:20px;max-width:510px}
+ .guidebook .fiveRows>div{grid-template-columns:44px 1fr 60px 215px;font-size:15px;gap:16px}
+ .guidebook .fiveRows small,.guidebook .basis{font-size:14px}
+ .guidebook .case h2{font-size:25px;gap:13px}
+ .guidebook .case h2 em{font-size:21px}
+ .guidebook .case h3{font-size:18px}
+ .guidebook .case{padding-top:23px}
+ .guidebook .case p:not(.basis),.guidebook .duet>div,.guidebook .weekList label{font-size:16px;line-height:1.75}
+ .guidebook .duet>div{grid-template-columns:105px 1fr}
+ .guidebook .duet b{max-width:none}
+ .guidebook .mission{padding:12px 16px}
+ .guidebook .mission b{display:inline;margin-right:10px;font-size:14px}
+ .guidebook .weekList label{padding:22px 0}
+ .guidebook .noteLines{height:142px;resize:none}
+ .guidebook .noteLines::placeholder{color:transparent}
+}

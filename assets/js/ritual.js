@@ -307,7 +307,8 @@ function sajuFrame(g,v,t){
 
 // 실종목 코드는 배경의 흐름만 표현한다. 선택하거나 결과로 정해진 종목은 흘리지 않는다.
 function stockCodes(stocks,reading){
- const omit=new Set([...reading.top,...reading.picks].map(s=>s.code));
+ const marketPicks=['kr','us'].flatMap(m=>GR_STOCK.selectFive(reading.all,m));
+ const omit=new Set([...reading.top,...marketPicks,...reading.picks].map(s=>s.code));
  const list=[];
  // 종목표의 정렬 순서에 치우치지 않도록 전체 구간을 고르게 읽는다.
  for(let i=0;i<192;i++){

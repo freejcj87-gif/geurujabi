@@ -3,14 +3,23 @@
 'use strict';
 // 호선생의 사주풀이 웹 공개 키. 카카오 콘솔에서 두 앱의 공통 도메인으로 제한한다.
 const kakaoKey='861fc3d39ea501adebc764fe6156238b';
-const base='https://freejcj87-gif.github.io/';
+const managed=!!window.HS_LAUNCH?.enabled;
+const cloud=!!window.HS_LAUNCH?.cloud;
+const base=managed?location.origin+'/':'https://freejcj87-gif.github.io/';
 const topics={
- stock:{url:base+'geurujabi/',name:'그루잡이',title:'그루잡이 · 사주로 찾는 나의 주식',
+ stock:{url:base+(cloud?'stock/':'geurujabi/'),name:'그루잡이',title:'그루잡이 · 사주로 찾는 나의 주식',
    question:'나의 투자 기질은?',button:'내 기질 알아보기',
    description:'아홉 가지 기질 중 나는 어떤 호선생일까요? 사주로 투자 기질과 종목 궁합을 풀어 보세요. 오락용 풀이이며 투자 권유가 아닙니다.',
    alt:'주판과 저울 앞에 앉은 그루잡이 호선생',qr:'AAAAAAAAAAAAAAAAAAAAAAAAAAAA/jmuP4BBA3EQQC6fqSugF1WF9dALpoPi6AQV12EEA/qqqv4AASUGAABibJm0AFrFTtJAB+t8waABLlQfgAJ4rpcIBYdJbZwC7vgsOgEweLHYAB7Qq7EATtmN0sAgin3FoBm7412gDPOlkxADq44tpAPfylzKACNUcXkA/sFr/QAAfj1EQD+SFKugEEO9MbALoMifiAXQr4bEAut4RnYBBYBFsAD+O0qcgAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=='},
- home:{url:base+'teojabi/',name:HOME_LABELS.name,...HOME_LABELS.invite,qr:'AAAAAAAAAAAAAAAAAAAAAAAAAAAA/mouP4BBUyxQQC6UG2ugF13AtdALqeLC6AQTeH0EA/qqqv4AAZt3AABezNHtAA7b2YcAP9u4U+AJBehuQA97Vp8IAOekqoABWBYIqAD542aNAMepePgASHN+FcA55i3FoBgh1EHQDnEVqVgFpUd68AJN5ZXuARkEBmQA3/ob/QAActNFgD+dVmqAEFXQMeALrrPfmAXWsVq0AuizpnYBBXVEdwD+WCPYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=='}
+ home:{url:base+(cloud?'home/':'teojabi/'),name:HOME_LABELS.name,...HOME_LABELS.invite,qr:'AAAAAAAAAAAAAAAAAAAAAAAAAAAA/mouP4BBUyxQQC6UG2ugF13AtdALqeLC6AQTeH0EA/qqqv4AAZt3AABezNHtAA7b2YcAP9u4U+AJBehuQA97Vp8IAOekqoABWBYIqAD542aNAMepePgASHN+FcA55i3FoBgh1EHQDnEVqVgFpUd68AJN5ZXuARkEBmQA3/ob/QAActNFgD+dVmqAEFXQMeALrrPfmAXWsVq0AuizpnYBBXVEdwD+WCPYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=='}
 };
+if(cloud){
+ for(const key of ['stock','home']){
+  const host=location.hostname==='hosaju.kr'?'brand':'stage';
+  const code=document.querySelector('meta[name="hs-qr-'+host+'-'+key+'"]')?.content;
+  if(code)topics[key].qr=code;
+ }
+}
 const published=Object.values(topics).some(t=>[t.url,t.url+'index.html'].includes(location.origin+location.pathname));
 function address(product,fragment){
  return published?topics[product].url+fragment:fragment;
@@ -38,6 +47,21 @@ function drawQR(g,product,x,y){
 function message(product,token){
  const t=topics[product];
  if(!token)return t;
+ if(token.startsWith('s1.')){
+   const data=window.HS_SOCIAL.single(token,product);
+   if(!data)throw Error('공유 주소를 확인해 주세요.');
+   const baseCard=message(product,token.split('.')[2]);
+   const path='#'+product+'/with/'+token;
+   const url=published?t.url+path:location.protocol==='file:'?path:location.origin+location.pathname+path;
+   return {...baseCard,url,title:window.HS_SOCIAL.flavors[data.heat]+' · '+baseCard.title};
+ }
+ if(/^(q1|g1|live1)\./.test(token)){
+   const data=window.HS_SOCIAL.special(token,product);
+   if(!data)throw Error('공유 주소를 확인해 주세요.');
+   const path='#'+product+'/'+data.path+'/'+token;
+   const url=published?t.url+path:location.protocol==='file:'?path:location.origin+location.pathname+path;
+   return {...data,url};
+ }
  if(token.startsWith('r1.')){
    const bond=window.HS_BOND,pair=bond.unpack(token,product);
    if(!pair)throw new Error('올바른 궁합 코드가 아닙니다.');
@@ -70,7 +94,8 @@ function shareLink(product,token){
  return navigator.share({title,text:description,url});
 }
 // 도메인이 일치하고 공개 키가 설정된 경우에만 초대창을 열 때 로드한다.
-const configured=published&&!!kakaoKey;
+const kakaoDomains=cloud?(document.querySelector('meta[name="hs-kakao-origins"]')?.content||'').split(' '):[];
+const configured=published&&(!managed||kakaoDomains.includes(location.origin))&&!!kakaoKey;
 let pending;
 function prepareKakao(){
  if(!configured)return Promise.resolve(false);
