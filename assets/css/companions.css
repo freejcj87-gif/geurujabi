@@ -237,3 +237,40 @@
  .guidebook .noteLines{height:142px;resize:none}
  .guidebook .noteLines::placeholder{color:transparent}
 }
+
+/* 공유 링크와 분리한 화면 내 연습. 문장과 선택은 인쇄 전까지 이 페이지에서만 다룬다. */
+.bookPractice,.trialBox{box-sizing:border-box;min-width:0;word-break:keep-all;overflow-wrap:anywhere;line-height:1.65}
+.bookPractice{padding:21px 17px 15px;border-radius:19px;background:#fff4df;color:#412721;text-align:left;margin:0 0 16px}
+.bookPractice>small{font-weight:750;letter-spacing:.04em;color:#973736}
+.bookPractice h2{font-size:21px;line-height:1.45;margin:6px 0}
+.bookPractice>p,.sceneBody>p{font-size:14px;margin:6px 0 13px}
+.runScene{border-top:1px solid #e5c8aa}
+.runScene>summary{font-size:16px;font-weight:700;cursor:pointer;min-height:46px;padding:12px 0;color:#632d29}
+.runScene>summary::marker{color:#ab5142}
+.runScene[open]>summary{padding-bottom:5px}
+.sceneBody{padding:0 1px 15px}
+.sceneBody>.sceneReason{font-size:13px;color:#704b3e}
+.sceneBody blockquote{margin:9px 16px 9px 0;background:#fffdf7;border-radius:3px 15px 15px;padding:11px 14px;font-size:15px;box-shadow:0 1px 4px #733a2510}
+.sceneBody blockquote:nth-of-type(2){background:#f7dfd4;margin:9px 0 9px 16px;border-radius:15px 3px 15px 15px}
+.sceneBody blockquote strong{display:block;font-size:13px;color:#853f36}
+.sceneBody>.scenePledge{border-left:3px solid #ba7159;padding-left:11px;font-weight:700;margin:16px 0 12px}
+.sceneBody button,.trialBox button{min-height:44px;background:#82372e;color:#fff9ef;font-weight:700;border-radius:11px;padding:9px 13px;font-size:14px;white-space:normal;line-height:1.5}
+.sceneBody button{width:100%}
+.trialBox{margin:14px auto 20px;text-align:left;padding:15px;background:#fff8ec;color:#57372e;border:1px solid #e6c6aa;border-radius:14px;font-size:14px;width:calc(100% - 28px);max-width:510px}
+.guidebook .trialBox,dialog .trialBox{width:100%;margin:8px auto 14px}
+.trialBox[hidden]{display:none!important}
+.trialBox strong{display:block;color:#512421;font-size:17px}
+.trialBox b{display:block;color:#69352d;font-size:14px;margin:4px 0}
+.trialBox span,.trialBox p{display:block;font-size:13px;color:#6e5145;margin:4px 0 9px}
+.trialBox a{color:#743830;text-decoration:underline}
+.trialBox>div{display:flex;flex-wrap:wrap;gap:6px}
+.trialBox button{flex:1 1 auto}
+.trialBox .voteRow{display:grid;grid-template-columns:1fr;gap:7px}
+.trialBox button:not([data-act=statsOn]):not([data-act=interest]){background:transparent;border:1px solid #b8907b;color:#693b31}
+.trialBox>button[data-act=statsOff],.trialBox>button[data-act=statsShow]{padding:5px 0;color:#704531;border:none!important;text-decoration:underline;font-size:13px;width:100%}
+.trialBox:not(:has(strong,b)){background:transparent;border:0;margin:0 auto;padding:0 8px}
+.trialBox:not(:has(strong,b))>button{color:inherit;background:#fff3e1!important}
+.trialBox button:disabled{opacity:.65}
+.tryOwn{margin:-3px 0 18px;text-align:center}
+.tryOwn>p{margin:8px 4px 0;color:#ffedc7;font-size:14px;line-height:1.55;word-break:keep-all}
+@media print{.tryOwn,#pledgeStatus,.trialBox,.bookPractice{display:none!important}}

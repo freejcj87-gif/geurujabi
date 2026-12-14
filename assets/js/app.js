@@ -3,17 +3,18 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const app=$('app'),sheet=$('sheet');
-const A=window.TJ_ANALYSIS,C=TJ_CONTENT,R=TJ_REGIONS,E=SajuEngine,S=GR_STOCK,G=GR_CONTENT,SEC=GR_SECTORS,STK=S.attachAll(GR_STOCKS,GR_STOCKS_ALL);
+const standalone=!!window.HS_LAUNCH?.standalone,assetBase=standalone?new URL('/stock/',location.href):document.baseURI;
+const A=window.TJ_ANALYSIS,C=TJ_CONTENT,R=TJ_REGIONS,E=SajuEngine,S=GR_STOCK,G=GR_CONTENT,SEC=window.GR_SECTORS,STK=standalone?null:S.attachAll(GR_STOCKS,GR_STOCKS_ALL);
 const H=window.HOME_LABELS,entryProduct=document.body.dataset.start;
 const invite=window.HS_INVITE,duo=window.HS_TOGETHER;
-const ART={bond:'assets/img/bond.jpg',brush:'assets/img/mascot-brush.webp',compass:HS_ART.compass,home:entryProduct==='home'?'assets/img/hero-800.jpg':'assets/img/home-800.jpg'};
+const ART={bond:'assets/img/bond.jpg',brush:'assets/img/mascot-brush.webp',compass:window.HS_ART?.compass,home:entryProduct==='home'?'assets/img/hero-800.jpg':'assets/img/home-800.jpg'};
 // 공개판에서는 두 앱의 주소를 오간다. 처음 불러온 그림은 해당 앱 기준으로 고정한다.
-ART.circle=new URL('assets/img/circle.jpg',document.baseURI).href;
-ART.manual=new URL('assets/img/manual.jpg',document.baseURI).href;
-ART.bond=new URL(ART.bond,document.baseURI).href;
-ART.home=new URL(ART.home,document.baseURI).href;
-ART.brush=new URL(ART.brush,document.baseURI).href;
-document.documentElement.style.setProperty('--atlas','url("'+HS_ART.grid+'")');
+ART.circle=new URL('assets/img/circle.jpg',assetBase).href;
+ART.manual=new URL('assets/img/manual.jpg',assetBase).href;
+ART.bond=new URL(ART.bond,assetBase).href;
+ART.home=new URL(ART.home,assetBase).href;
+ART.brush=new URL(ART.brush,assetBase).href;
+if(!standalone)document.documentElement.style.setProperty('--atlas','url("'+HS_ART.grid+'")');
 const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
 const esc=escapeHTML;
 const svg=(id,extra='')=>`<svg class="icon ${['back','right'].includes(id)?id:'i-'+id} ${extra}" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-${id}"/></svg>`;
@@ -33,7 +34,7 @@ const fictitious={...empty,date:'1990.05.15',time:'14:30',sex:'M'};
 let form={...empty},demo=false,product=entryProduct,step='start',tab='sum',year=defaultYear;
 let weekends=false,market='all',picks=[],homeId='',trade='sale',budget='',rd=null,currMonth=null,openCode=null,moreSectors=false,toastTimer;
 const home=()=>product==='home';
-const brand=()=>home()?H.name:'그루잡이';
+const brand=()=>standalone?'호선생':home()?H.name:'그루잡이';
 const subject=()=>home()?H.subject:'주식';
 const sample=()=>demo?fictitious:form;
 const view=()=>home()?rd.timing:rd.stock.calendar;
@@ -56,7 +57,7 @@ function applySettings(o={}){
  trade=o.trade==='jeonse'?'jeonse':'sale';
  budget=(trade==='sale'?['5','7','10','13','16','20','25']:['3','4','5','6','8','10']).includes(o.budget)?o.budget:'';
  homeId=R.list.some(t=>t.id===o.homeId)?o.homeId:'';
- picks=Array.isArray(o.picks)?[...new Set(o.picks.filter(c=>typeof c==='string'&&STK.find(c)))].slice(0,3):[];
+ picks=Array.isArray(o.picks)?[...new Set(o.picks.filter(c=>typeof c==='string'&&STK?.find(c)))].slice(0,3):[];
  currMonth=null;openCode=null;moreSectors=false;
 }
 function keep(){
@@ -286,7 +287,7 @@ function compareStocks(picked){
 const roster=['nagne','bobu','ssireum','jangin','gotgan','gaekju','pasu','seosaeng','jeoul'];
 const costumes=['삿갓을 쓴 나그네','짐을 진 보부상','샅바를 맨 씨름꾼','청자를 빚는 장인','열쇠를 든 곳간지기','주판을 든 객주','등을 든 파수꾼','책을 읽는 서생','양팔저울을 든 저울잡이'];
 const artImage=new Image();
-artImage.src=HS_ART.grid;
+if(!standalone)artImage.src=HS_ART.grid;
 function mascot(key,extra=''){
  const i=roster.indexOf(key);
  return `<span role="img" aria-label="${costumes[i]} 호선생" class="portrait ${extra}" style="--ax:${(i%3)*50}%;--ay:${Math.floor(i/3)*50}%"></span>`;
@@ -422,6 +423,9 @@ function result(){
 let incoming=null,pairDraft={...empty},firstDraft={...empty},pairMine=null,bondMode=0;
 const bond=window.HS_BOND;
 const club=window.HS_SOCIAL,launch=window.HS_LAUNCH;
+// 호환성을 위해 기존 부호 형식은 유지하고 새 궁합·답장 링크의 시각 제공 여부와 투자 유형은 고정한다.
+const minimalPair=p=>({...p,known:false,kind:0});
+const pairToken=()=>bond.pack(minimalPair(incoming.profile),minimalPair(pairMine),bondMode,product);
 let heat=0,answer=null,groupDraft={...empty},groupEntry=null;
 const room=window.HS_CIRCLE.create({
  art:ART.circle,active:()=>step==='group',erase:()=>{groupDraft={...empty};groupEntry=null},
@@ -431,7 +435,7 @@ const room=window.HS_CIRCLE.create({
  paint:html=>{
    document.title='인연잡이 · 단톡방 궁합';
    document.body.classList.add('bondTheme');app.classList.add('inBond');app.dataset.product=product;
-   app.innerHTML=html;shortcuts();app.focus({preventScroll:true});window.scrollTo(0,0);
+   app.innerHTML=html+launch.panel('',product);shortcuts();app.focus({preventScroll:true});window.scrollTo(0,0);
  },
  broken:()=>viewPair('broken',false)
 });
@@ -467,6 +471,7 @@ let morningProfile=null,allowMorningEdit=false,dayTimer=0;
 function displayMorning(profile,allowEdit){
  morningProfile=profile;
  allowMorningEdit=allowEdit;
+ launch.count('daily_view',product);
  showSheet('오늘의 운세',launch.morning(profile,allowEdit));
  $('sheetHead').tabIndex=-1;$('sheetHead').focus({preventScroll:true});sheet.scrollTop=0;
  planDayChange();
@@ -557,7 +562,7 @@ function firstPage(){
 }
 function sharedLanding(){
  const p=incoming.profile,d=duo.describe(p,product);
- const portrait=d.key?mascot(d.key,'guestArt'):`<img class="guestArt" src="${home()?ART.compass:ART.brush}" alt="호선생">`;
+ const portrait=d.key?mascot(d.key,'guestArt'):`<img class="guestArt" src="${home()&&!standalone?ART.compass:ART.brush}" alt="호선생">`;
  return `<div class="letterHero dark">
  <svg aria-hidden="true" class="land"><use href="#land"/></svg>
  <div class="letterCopy"><p class="little">${p.example?'가상 예시로 보는 사주':p.ask?bond.modes[p.mode||0].name+' 궁합 초대장':'친구가 보낸 사주 풀이'}</p>
@@ -566,7 +571,7 @@ function sharedLanding(){
  ${d.title?`<div class="letterTopic"><small>${home()?'어울리는 '+H.subject:'투자 기질'}</small><h2>${d.title}</h2></div><p class="letterLine">${d.line}</p>`:''}
  <p class="bodytext">${esc(d.text)}</p>
  <dl class="letterFacts"><div><dt>가장 강한 기운</dt><dd>${d.top}</dd></div><div><dt>필요한 기운</dt><dd>${d.need}</dd></div></dl>
- ${p.known?'':'<p class="subtle">보낸 분은 태어난 시간을 빼고 풀이했어요.</p>'}
+ <p class="subtle">공유받은 사주 요약으로 풀이했어요. 생년월일시 원문은 링크에 없어요.</p>
  ${d.detail?`<p class="guestNote">${esc(d.detail)}</p>`:''}
  ${club.single(incoming.token,product)?club.flavor(p,null,heat):''}
  <button type="button" class="mainbtn" data-act="pair">이 사람과 궁합보기 ${svg('arrow')}</button>
@@ -622,7 +627,8 @@ function pairResult(){
    <p class="taleQuote">${r.scene}</p>
    <p class="bodytext">${r.story.body}</p>
    ${heatBlock()}
-   ${!p.known||!me.known?`<p class="subtle">${!p.known&&!me.known?'두 사람 모두':!p.known?r.p.alias+' 쪽은':r.q.alias+' 쪽은'} 태어난 시간을 제외하고 풀이했어요.</p>`:''}
+   ${incoming.local&&(!p.known||!me.known)?`<p class="subtle">${!p.known&&!me.known?'두 사람 모두':!p.known?r.p.alias+' 쪽은':r.q.alias+' 쪽은'} 태어난 시간을 제외하고 풀이했어요.</p>`:''}
+   ${!incoming.local&&!shared&&!me.known?'<p class="subtle">내 사주는 태어난 시간을 제외하고 풀이했어요.</p>':''}
    <p class="subtle">전통 명리를 바탕으로 만든 재미로 보는 점수예요.</p>
    ${shareButton}${replyButton}${example?'<button type="button" class="shareOutline meToo" data-act="newPair">내 정보로 궁합보기</button>':edit}</section>
    ${manualButton()}
@@ -658,12 +664,15 @@ function viewPair(next,record=true){
  invite.syncMeta(product);app.dataset.product=product;app.classList.toggle('inBond',isBond);
  document.body.classList.toggle('bondTheme',isBond);
  document.title =step==='manual'?'우리 둘의 사용설명서 · 인연잡이':isBond?'인연잡이 · 두 사람의 궁합':brand()+' · '+(step==='letter'?'친구가 보낸 사주 풀이':'공유 링크 확인');
- const body=step==='manual'?HS_GUIDE.render(incoming.profile,pairMine,bondMode,ART.manual,launch.interest('guide')):step==='letter'?sharedLanding():step==='first'?firstPage():step==='pair'?sharedForm():step==='bond'?pairResult():
+ const body=step==='manual'?HS_GUIDE.render(incoming.profile,pairMine,bondMode,ART.manual,launch.interest('guide'),!!incoming.local):step==='letter'?sharedLanding():step==='first'?firstPage():step==='pair'?sharedForm():step==='bond'?pairResult():
   `<div class="subarea"><section class="paper simple badLetter"><h2>풀이 링크를 확인해 주세요</h2><p class="bodytext">공유 주소가 잘렸거나 올바르지 않아요. 보낸 분에게 새 링크를 부탁해 주세요.</p><button class="mainbtn" data-act="leavePair">내 사주 보러 가기</button></section></div>`;
- app.innerHTML=sharedHeader()+body+`<footer class="foot"><p>${step==='letter'?(home()?H.cardNote:esc(G.SHORT_NOTE)):'두 사람의 기운을 비교해 보는 오락용 풀이입니다.'}</p>
+ const view=step==='letter'?'invite_read':step==='first'?'pair_open':step==='bond'&&incoming.remote?(answer?'answer_read':'result_read'):'';
+ if(view)launch.count(view,product);
+ app.innerHTML=sharedHeader()+body+(step==='manual'?'':launch.panel(view,product))+`<footer class="foot"><p>${step==='letter'?(home()?H.cardNote:esc(G.SHORT_NOTE)):'두 사람의 기운을 비교해 보는 오락용 풀이입니다.'}</p>
  ${launch.cloud?'<button type="button" data-act="portal">모든 풀이</button>':''}
  <button type="button" data-act="privacy">개인정보·이용 안내</button>
  ${isBond||pairDraft.date?'<button type="button" data-act="reset">입력 지우기</button>':''}</footer>`;
+ launch.observe(product);
  shortcuts();app.focus({preventScroll:true});window.scrollTo(0,0);
 }
 function openLetter(topic,token,state){
@@ -673,7 +682,6 @@ function openLetter(topic,token,state){
    forgetPair();bondMode=profile?.mode||0;
  }
  if(profile){incoming={topic,token,profile};heat=single?.heat||0}
- if(!state)launch.count('invite_read',topic);
  viewPair(state?.step==='manual'&&pairMine?'manual':['pair','bond'].includes(state?.step)?state.step:'letter',false);
 }
 function startPair(prefill){
@@ -697,11 +705,11 @@ function openBond(topic,code,state){
  if(result){
    incoming={remote:true,topic,token:code,profile:result.a};pairMine=result.b;bondMode=result.mode;
    heat=result.heat;answer=result.which?{which:result.which,who:result.who}:null;
-   if(answer&&!state)launch.count('answer_read',topic);
  }
  viewPair(result?(state?.step==='manual'?'manual':'bond'):'broken',false);
 }
 function showOwn(){
+ if(standalone){location.assign('/'+product+'/');return}
  read();
  if(pairDraft.date)form={...pairDraft,name:'',sex:''};
  stage('start');
@@ -717,6 +725,7 @@ function submitPair(onlyInvite=false){
    else viewPair('pair');
  }else{
    launch.count('bond',product);
+   if(incoming&&!incoming.local&&!incoming.remote)launch.count('invite_done',product);
    viewPair('bond');replayPair();
  }
 }
@@ -738,7 +747,7 @@ function changeRelation(i){
    answer=null;
    const position=window.scrollY;
    if(incoming.remote){
-     incoming.token=club.envelope(bond.pack(incoming.profile,pairMine,bondMode,product),heat);
+     incoming.token=club.envelope(pairToken(),heat);
      history.replaceState(history.state,'',invite.address(product,'#'+product+'/bond/'+incoming.token));
    }
    viewPair('bond',false);
@@ -750,6 +759,10 @@ function changeRelation(i){
 }
 
 function shortcuts(){
+ if(standalone){
+   $('shortcuts').innerHTML='<button data-act="portal">호선생의 모든 풀이</button><button data-act="openBond">두 사람 궁합</button><button data-act="openGroup">단톡방 궁합</button>';
+   return;
+ }
  const row=(which,title,n)=>`<button data-product="${which}" ${!sharedStep()&&product===which?'aria-current="page"':''}><small>0${n}</small><span class="f1">${title}</span>${chevron}</button>`;
  $('shortcuts').innerHTML=(launch.cloud?'<button data-act="portal"><small>虎</small><span class="f1">호선생의 모든 풀이</span>'+chevron+'</button>':'')+row('stock','그루잡이 · 주식 풀이',1)+row('home',H.name+' · '+H.subject+' 풀이',2)+`<button data-act="openBond" ${app.classList.contains('inBond')?'aria-current="page"':''}><small>03</small><span class="f1">인연잡이 · 두 사람 궁합</span>${chevron}</button><button data-act="openGroup"><small>04</small><span class="f1">단톡방 궁합 · 3~10명</span>${chevron}</button><button data-act="gallery"><small>05</small><span class="f1">아홉 가지 투자 기질</span>${chevron}</button>`;
 }
@@ -757,14 +770,14 @@ function render(scroll=true){
  document.body.classList.remove('bondTheme');app.classList.remove('inBond');
  invite.syncMeta(product);
  app.dataset.product=product;document.title=brand()+' · 호선생의 사주풀이';
- app.innerHTML=header()+(demo?'<div class="exampleFlag"><span>가상 예시</span><button data-act="start">내 정보로 보기</button></div>':'')+(step==='start'?entry():step==='saju'?saju():result())+foot();
+ app.innerHTML=header()+(demo?'<div class="exampleFlag"><span>가상 예시</span><button data-act="start">내 정보로 보기</button></div>':'')+(step==='start'?entry():step==='saju'?saju():result())+launch.panel(step==='saju'&&!demo?'saju':'',product)+foot();
  shortcuts();keep();
  if(scroll){app.focus({preventScroll:true});window.scrollTo(0,0)}
 }
 function stage(next,section='sum',record=true){
+ if(standalone){location.assign('/');return}
  const was=step;
  if(was==='group')room.clear();
- if(next==='saju'&&!demo&&record)launch.count('saju',product);
  if(next==='start')heat=0;
  if(next!=='start'){
   const err=recalc();
@@ -776,6 +789,7 @@ function stage(next,section='sum',record=true){
     return;
   }
  }else{setDemo(false);rd=null;previousKey=""}
+ if(next==='saju'&&!demo&&record)launch.count('saju',product);
  step=next;tab=section;
  const path=`#${product}/${demo?(next==='saju'?'preview':'example'):next}/${tab}`;
  if(record&&location.hash!==path){
@@ -886,7 +900,9 @@ function selectLink(){
 }
 async function copyFriendLink(){
  const topic=product,id=cardRequest,token=$('friendUrl')?.dataset.reading;
+ launch.count('share_try',topic);
  const ok=await invite.copy(topic,token);
+ if(ok)launch.count('copy_ok',topic);
  if(product!==topic||id!==cardRequest)return;
  if(ok)shareStatus((token?.startsWith('q1.')?'답장·궁합':/^(g1|live1)\./.test(token)?'단톡방 궁합':token?.startsWith('r1.')?'두 사람의 궁합':token?'내 풀이':brand())+' 링크를 복사했어요. 대화방에 붙여 넣으세요.');
  else{
@@ -900,8 +916,8 @@ function showInvitation(withResult=false,action='',extra=''){
  const pair=action==='result',ask=action==='ask';
  const group=action==='room',reply=action==='reply',extended=group||reply||(pair||withResult)&&heat>0;
  launch.count('invite_open',product);
- const person=ask?{...incoming.profile,mode:bondMode,ask:true}:withResult?duo.profile(rd,step==='result'?product:'saju',demo):null;
- const token=extra?extra:pair?club.envelope(bond.pack(incoming.profile,pairMine,bondMode,product),heat):person?(withResult&&heat?'s1.'+heat+'.':'')+duo.encode(person,product):'';
+ const person=ask?{...minimalPair(incoming.profile),mode:bondMode,ask:true}:withResult?{...duo.profile(rd,step==='result'?product:'saju',demo),known:false}:null;
+ const token=extra?extra:pair?club.envelope(pairToken(),heat):person?(withResult&&heat?'s1.'+heat+'.':'')+duo.encode(person,product):'';
  const msg=invite.message(product,token);
  const href=token?invite.address(product,'#'+msg.url.split('#')[1]):t.url;
  const prompt=group?'참여할 친구에게만 링크를 보내 주세요.':reply?'두 사람이 함께 볼 수 있는 답장입니다.':pair?'상대와 상의한 뒤 두 사람의 결과를 공유해 주세요.':token?'받은 분은 풀이를 보고 나와의 궁합을 볼 수 있어요.':'친구가 ‘'+t.button+'’를 눌러 바로 시작할 수 있어요.';
@@ -913,7 +929,7 @@ function showInvitation(withResult=false,action='',extra=''){
        <div><span>${extended||pair||ask?'인연잡이':t.name} · 호선생의 사주풀이</span><strong>${esc(token?msg.title:t.question)}</strong></div>
        <img src="${group?ART.circle:extended||pair||ask?ART.bond:home()?ART.compass:ART.brush}" alt="">
      </div>
-     ${token?`<p class="shareHint">${notice}<br>이름과 생년월일시 원문은 보내지 않아요. 태어난 해를 아는 사람은 요약으로 생일을 추정할 수 있어요.</p>
+     ${token?`<p class="shareHint">${notice}<br>이름과 생년월일시 원문은 보내지 않아요. 받은 분이 요약으로 생일을 추정하거나 링크를 다시 보낼 수 있어요. 상대의 동의를 먼저 받아 주세요.</p>
        <a class="previewReading" href="${href}" target="_blank" rel="noopener noreferrer">받는 화면 미리보기 ${chevron}</a>`:
        `<p class="shareHint">친구에게는 ${t.name} 첫 화면이 열려요.<br>내 입력과 풀이 결과는 보내지 않아요.</p>`}
      <input type="text" id="friendUrl" readonly aria-label="${extended?'공유할 주소':token?'친구에게 보낼 내 풀이 주소':'친구에게 보낼 공개 주소'}" value="${esc(msg.url)}" data-reading="${token}" spellcheck="false">
@@ -1047,7 +1063,7 @@ document.addEventListener('submit',ev=>{
  if(dailyInput){
    const issue=recalc(true,dailyInput);
    if(issue){$('error').textContent=issue[1];$('error').hidden=false;$(issue[0]).focus();return}
-   launch.count('daily',product);displayMorning(morningProfile,true);return;
+   if(!morningProfile.example)launch.count('daily',product);displayMorning(morningProfile,true);return;
  }
  if(step==='group'){
    const problem=recalc(true);
@@ -1160,17 +1176,30 @@ document.addEventListener('click',ev=>{
      if($('luckDetail').getBoundingClientRect().bottom>sheet.getBoundingClientRect().bottom-8)$('luckDetail').scrollIntoView({block:'nearest'});
      break;
    }
+   case 'statsOn':launch.toggle(true,product);break;
+   case 'statsOff':launch.toggle(false,product);break;
+   case 'statsShow':launch.toggle(null,product);break;
    case 'interest':{
-     launch.count(d.kind==='guide'?'manual_interest':'daily_interest',product);
-     b.textContent='관심 표시 완료 · 결제는 없어요';b.disabled=true;break;
+     launch.vote(b,product);
+     break;
    }
    case 'openGroup':openRoom('',true);break;
    case 'guide':enterManual();break;
    case 'backGuide':viewPair('bond',false);history.replaceState({product,step,entry:sessionEntry},'',location.hash==='#'+product+'/manual'?invite.address(product,'#'+product+'/bond/demo'):location.href);window.scrollTo(0,0);break;
+   case 'usePledge':{
+     const field=app.querySelector('#leaf10 .noteLines'),line=b.closest('.runScene')?.querySelector('.scenePledge')?.textContent;
+     if(!field||!line)break;
+     const occupied=field.value.trim()&&field.value!==line;
+     if(!occupied)field.value=line;
+     field.focus({preventScroll:true});field.scrollIntoView({block:'center'});
+     const status=$('pledgeStatus');status.hidden=false;
+     status.textContent=occupied?'이미 적은 약속은 그대로 뒀어요. 직접 수정해 주세요.':'약속을 적었어요. 우리 말투로 바꿔 보세요.';
+     break;
+   }
    case 'printGuide':printManual();break;
    case 'reply':replySheet();break;
    case 'makeReply':{
-     const code=club.envelope(bond.pack(incoming.profile,pairMine,bondMode,product),heat,+$('replyKind').value,+$('replyBy').value);
+     const code=club.envelope(pairToken(),heat,+$('replyKind').value,+$('replyBy').value);
      launch.count('answer',product);showInvitation(false,'reply',code);break;
    }
    case 'openBond':startPair(!sharedStep());break;
@@ -1239,6 +1268,11 @@ function openLocation(state){
    openRoom(section);return;
  }
  if(path==='morning'&&topic===product&&section===undefined){
+   if(standalone){
+     forgetPair();step='morning';
+     if(recalc(true,fictitious)){viewPair('broken',false);return}
+     morningProfile.example=true;displayMorning(morningProfile,true);return;
+   }
    forgetPair();setDemo(true);stage('result','sum',false);
    openMorning();return;
  }
@@ -1247,6 +1281,7 @@ function openLocation(state){
    setDemo(false);openBond(topic,tail.length?null:section,state);return;
  }
  if(path==='with'){
+   if(standalone&&!duo.decode(section,topic)?.ask){location.replace('/'+product+'/'+location.hash);return}
    setDemo(false);openLetter(topic,tail.length?null:section,state);return;
  }
  if(!state||!location.hash)forgetPair();

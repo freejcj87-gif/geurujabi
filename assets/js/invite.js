@@ -20,12 +20,18 @@ if(cloud){
   if(code)topics[key].qr=code;
  }
 }
-const published=Object.values(topics).some(t=>[t.url,t.url+'index.html'].includes(location.origin+location.pathname));
+const published=!!window.HS_LAUNCH?.standalone||Object.values(topics).some(t=>[t.url,t.url+'index.html'].includes(location.origin+location.pathname));
 function address(product,fragment){
+ if(cloud&&published){
+   const [,part,token]=fragment.split('/');
+   const route={bond:'love',group:'group',manual:'shop',morning:'daily'}[part];
+   if(typeof route==='string')return base+route+'/'+fragment;
+   if(part==='with'&&window.HS_TOGETHER.decode(token||'',product)?.ask)return base+'love/'+fragment;
+ }
  return published?topics[product].url+fragment:fragment;
 }
 function syncMeta(product){
- if(!published)return;
+ if(!published||window.HS_LAUNCH?.standalone)return;
  const t=topics[product];
  const tags={url:t.url,site_name:t.name,title:t.title,description:t.description,image:t.url+'assets/img/og.jpg','image:alt':t.alt};
  for(const [name,value] of Object.entries(tags)){
@@ -52,21 +58,21 @@ function message(product,token){
    if(!data)throw Error('공유 주소를 확인해 주세요.');
    const baseCard=message(product,token.split('.')[2]);
    const path='#'+product+'/with/'+token;
-   const url=published?t.url+path:location.protocol==='file:'?path:location.origin+location.pathname+path;
+   const url=published?address(product,path):location.protocol==='file:'?path:location.origin+location.pathname+path;
    return {...baseCard,url,title:window.HS_SOCIAL.flavors[data.heat]+' · '+baseCard.title};
  }
  if(/^(q1|g1|live1)\./.test(token)){
    const data=window.HS_SOCIAL.special(token,product);
    if(!data)throw Error('공유 주소를 확인해 주세요.');
    const path='#'+product+'/'+data.path+'/'+token;
-   const url=published?t.url+path:location.protocol==='file:'?path:location.origin+location.pathname+path;
+   const url=published?address(product,path):location.protocol==='file:'?path:location.origin+location.pathname+path;
    return {...data,url};
  }
  if(token.startsWith('r1.')){
    const bond=window.HS_BOND,pair=bond.unpack(token,product);
    if(!pair)throw new Error('올바른 궁합 코드가 아닙니다.');
    const r=bond.match(pair.a,pair.b,pair.mode);
-   return {url:t.url+'#'+product+'/bond/'+token,title:r.p.alias+' ♥ '+r.q.alias+' · '+r.mode.name+' 궁합',
+   return {url:cloud?address(product,'#'+product+'/bond/'+token):t.url+'#'+product+'/bond/'+token,title:r.p.alias+' ♥ '+r.q.alias+' · '+r.mode.name+' 궁합',
      description:r.story.title+'. 두 사람이 서로에게 힘이 되는 순간을 확인해 보세요.',
      button:'우리 궁합 보기',image:'bond.jpg'};
  }
@@ -75,7 +81,7 @@ function message(product,token){
  const d=duo.describe(profile,product);
  if(profile.ask){
    const label=window.HS_BOND.modes[profile.mode||0].name;
-   return {url:t.url+'#'+product+'/with/'+token,title:'나와 '+label+' 궁합 볼래요?',
+   return {url:cloud?address(product,'#'+product+'/with/'+token):t.url+'#'+product+'/with/'+token,title:'나와 '+label+' 궁합 볼래요?',
      description:'내 사주 풀이를 보냈어요. 생일과 시간만 더하면 두 사람의 이야기가 펼쳐져요.',
      button:'사주 보고 궁합 풀기',image:'bond.jpg'};
  }

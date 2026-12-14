@@ -112,7 +112,44 @@ function compose(a,b,m){
  return {r,chapters,plan,theme:x[9],names};
 }
 const sheet=(i,label,body)=>`<section class="leaf"><div class="pageLine"><span>緣　인연잡이　 ·　${label}</span><i>${number(i)} / 07</i></div>${body}</section>`;
-function render(a,b,m,art,interest=''){
+// 상황별로 첫 마디와 상대가 잡을 수 있는 선택지를 함께 제공한다.
+// 수치로 책임을 정하지 않는다. 해당 분야에서 힘을 보태는 쪽을 첫 화자로 제안한다.
+const rehearsals=[
+ [
+  [1,'읽고도 답이 없던 저녁','어제 기다리면서 내가 약속을 잘못 알았나 했어. 다음엔 언제쯤 확인할 수 있는지만 알려줄래?','저녁엔 통화가 어려워. 답이 늦을 땐 퇴근길에 연락할 시간을 먼저 보낼게.','답하기 힘든 날엔 다음에 연락할 시간만 한 줄로 보내기.'],
+  [2,'여행 숙소 가격이 다를 때','숙소가 좋으면 오래 쉬고 싶고, 여행 후에 카드값도 걱정돼. 둘 다 편한 한도부터 정할까?','먼저 각자 부담 가능한 금액을 적어 보자. 더 낮은 금액 안에서 조용한 곳을 찾아볼게.','숙소는 두 사람이 편하게 낼 수 있는 금액 안에서 후보 두 곳을 비교하기.'],
+  [0,'위로가 먼저 필요한 날','오늘 하루 많이 길었지. 지금은 이야기를 들어줄까, 같이 방법을 찾아볼까?','오늘은 일단 들어줘. 내일 아침에도 고민되면 그때 같이 생각하고 싶어.','속상한 이야기가 시작되면 먼저 듣기와 함께 해결하기 중 무엇이 좋은지 묻기.']
+ ],[
+  [3,'설거지가 쌓여 있는 밤','오늘은 나도 힘이 다 빠졌어. 쌓인 그릇부터 같이 끝내고 남은 건 내일 할까?','내가 그릇을 씻을게. 물기를 닦고 넣는 것까지 맡아줄래? 내일 아침엔 역할을 바꾸자.','피곤한 저녁에는 마무리까지 둘로 나누고 다음 끼니에는 역할 바꾸기.'],
+  [2,'예상 밖의 생활비','카드 내역을 보니 이번 달이 빠듯해. 꼭 필요한 지출과 미뤄도 될 지출을 나눠볼까?','수리는 이번 주에 하고, 교체할 물건은 다음 달에 다시 보자. 견적은 내가 알아볼게.','예상 밖의 지출은 수리와 교체로 나누고 결제 전에 둘이 다시 확인하기.'],
+  [0,'휴일에 혼자 있고 싶을 때','같이 쉬고 싶기도 하고 혼자 조용할 시간도 필요해. 점심 전까진 각자 보낼까?','좋아. 점심은 같이 먹고 오후 일정은 그때 컨디션을 보면서 정하자.','휴일 오전은 각자 보내고 점심에 만나 오후 일정을 정하기.']
+ ],[
+  [1,'약속이 자꾸 미뤄질 때','두 번이나 시간을 비워 둬서 이번엔 좀 아쉬웠어. 다음엔 확실히 만날 수 있는 날로 잡을까?','이번 주는 바빠. 금요일에 다음 주 일정을 확인하고 내가 먼저 연락할게.','약속을 바꾼 쪽이 다음 후보 날짜 두 개를 먼저 보내기.'],
+  [2,'여행 경비를 나눌 때','같이 쓴 것과 따로 산 것이 섞였어. 둘 다 이용한 것만 나누면 어떨까?','숙소와 교통비부터 정리할게. 개인 쇼핑은 빼고 내일 점심에 서로 확인하자.','공동 경비와 각자 쓴 돈을 구분한 뒤 다음 날 함께 확인하기.'],
+  [3,'하고 싶은 일이 다른 여행','나는 아침 시장을 보고 싶은데 너는 좀 더 쉬고 싶어 보여. 두 시간 각자 보낼까?','그럼 열한 시에 숙소 앞에서 만나자. 늦어지면 출발 전에 알려줄게.','따로 보낼 시간과 다시 만날 장소를 함께 정하고 출발하기.']
+ ],[
+  [1,'초안이 늦어지는 날','오늘 검토가 꼭 필요한 부분은 어디일까요? 범위를 나누면 일정부터 다시 잡을 수 있어요.','결론 한 쪽만 오늘 부탁드려요. 나머지는 내일 오전에 받고 오후에 의견을 모을게요.','일정이 바뀌면 오늘 필요한 범위와 다음 검토 시간을 함께 기록하기.'],
+  [2,'예산을 넘는 외주 제안','추가 비용을 들였을 때 줄어드는 시간이 궁금합니다. 이번 주에 꼭 필요한 작업은 무엇인가요?','이번엔 필수 항목만 견적을 다시 받겠습니다. 추가분은 두 사람이 확인한 뒤 결정하죠.','예산을 넘는 지출은 필수 항목과 선택 항목으로 나눠 둘 다 확인한 뒤 결정하기.'],
+  [4,'마지막 결정이 엇갈릴 때','두 안 중 어떤 쪽이 고객에게 더 쉬운지 아직 모르겠습니다. 한 가지 기준을 정해 볼까요?','처음 보는 분이 혼자 끝낼 수 있는지를 관찰하죠. 내일 점심에 함께 결과를 보고 고르겠습니다.','의견이 갈린 안은 작은 시험을 해 보고 미리 정한 시간에 결과를 같이 확인하기.']
+ ]
+];
+function practice(r,names,m){
+ const list=rehearsals[m]||rehearsals[0];
+ const cards=list.map(([axis,label,first,second,promise],index)=>{
+   const c=r.cards[axis],starter=c.driver===2?index%2:c.driver;
+   const order=c.driver===2?'둘이 번갈아 먼저 말을 걸어 보세요.':names[starter]+' 쪽에서 먼저 말을 건네 보세요.';
+   return `<details name="practice" class="runScene"><summary>${label}</summary>
+    <div class="sceneBody"><p><b>${c.name} · ${c.score}점</b>　${order}</p>
+    <p class="sceneReason">${c.reason}</p>
+    <blockquote><strong>${names[starter]}</strong>“${first}”</blockquote>
+    <blockquote><strong>${names[1-starter]}</strong>“${second}”</blockquote>
+    <p class="scenePledge">${promise}</p><button type="button" data-act="usePledge">이 약속을 마지막 장에 적기</button></div></details>`;
+ }).join('');
+ return `<section class="bookPractice"><small>${r.mode.name} 편　·　둘이 읽는 1분 대화</small>
+  <h2>지금 우리에게 필요한 말은?</h2><p>지금과 가장 비슷한 장면을 골라 보세요. 먼저 말을 건네는 사람은 사과할 사람과 달라도 좋아요.</p>
+  ${cards}</section>`;
+}
+function render(a,b,m,art,interest='',showTime=true){
  const {r,chapters,plan,theme,names}=compose(a,b,m);
  const spread=(c,i)=>`<article id="leaf${i}" class="case" tabindex="-1"><h2><em>${number(i+1)}</em>${c.title}</h2><h3>${c.hook}</h3><p>${c.body}</p>
  <div class="duet">${c.lines.map(o=>`<div><b>${o.name}</b><span>${o.line}</span></div>`).join('')}</div>
@@ -122,13 +159,17 @@ function render(a,b,m,art,interest=''){
  ${sheet(1,r.mode.name+' 편',`<div class="jacket"><p>호선생이 두 사람에게 쓴 열 장의 이야기</p><h1>우리 둘의 사용설명서</h1><img src="${art}" alt="호선생 두 마리가 달빛 아래 책 속 배와 닻을 살펴보는 모습"><h2>${names.join(' · ')}</h2><p>${r.p.sign}　${r.q.sign}　｜　${r.mode.name} 궁합 ${r.score}점</p></div>
  <p class="bookQuote">“${r.scene}”</p>
  <div class="fiveRows">${r.cards.map(c=>`<div><span>${c.name}</span><i><b style="width:${c.score}%"></b></i><strong>${c.score}점</strong><small>${c.direction}</small></div>`).join('')}</div>
- <p class="basis">${a.example||b.example?'가상 예시 · ':''}${!a.known||!b.known?'시각 미상은 해당 시주를 빼고 풀이했습니다. ':''}화살표는 앞사람이 뒷사람을 돕는 방향입니다. 대화는 연습을 위한 가상 장면입니다. 일간·일지·오행과 십성을 바탕으로 재미로 읽는 풀이입니다.</p>
+ <p class="basis">${a.example||b.example?'가상 예시 · ':''}${showTime&&(!a.known||!b.known)?'시각 미상은 해당 시주를 빼고 풀이했습니다. ':''}화살표는 앞사람이 뒷사람을 돕는 방향입니다. 대화는 연습을 위한 가상 장면입니다. 일간·일지·오행과 십성을 바탕으로 재미로 읽는 풀이입니다.</p>
  <p class="bookPrice">한 쌍 4,900원 기획안　·　결제 없는 전체 체험</p>`)}
+ ${a.example&&b.example?'<div class="tryOwn"><button class="mainbtn" type="button" data-act="newPair">우리 둘의 사주로 무료 체험</button><p>두 사람을 입력하고 궁합 결과에서 사용설명서를 열어 보세요.</p></div>':''}
+ ${practice(r,names,m)}
+ ${root.HS_LAUNCH?.panel('book_open')||''}
  <div class="bookIndex"><label for="bookChapter">바로 읽기</label><select id="bookChapter" class="ctl"><option value="">궁금한 장 고르기</option>${chapters.map((c,i)=>`<option value="${i}">${number(i+1)}　${c.title}</option>`).join('')}<option value="10">부록　일주일 약속</option></select></div>
  ${titles.map((name,i)=>sheet(i+2,name,spread(chapters[2*i],2*i)+spread(chapters[2*i+1],2*i+1))).join('')}
  ${sheet(7,'두 사람의 연습장',`<div class="case" id="leaf10" tabindex="-1"><p class="bondKicker">부록 · 일주일 약속</p><h2>${theme}까지, 하루에 하나씩</h2><p>오늘 해 본 일에 표시해 보세요. 화면을 닫기 전에 약속과 함께 인쇄하거나 저장할 수 있어요.</p>
  <div class="weekList">${plan.map((x,i)=>`<label><input type="checkbox"><b>${i+1}일</b><span>${i===1?names[0]+'의 연습　':i===2?names[1]+'의 연습　':''}${x}</span></label>`).join('')}</div>
  <p class="bookQuote">우리 둘이 다음에도 지키고 싶은 약속</p><textarea class="noteLines" aria-label="둘의 약속" maxlength="75" placeholder="한 문장으로 적어 두세요. 인쇄하면 약속도 함께 남아요."></textarea>
+  <p id="pledgeStatus" class="basis" role="status" hidden></p>
  <p class="basis">점수의 비중 · ${r.cards.map((c,i)=>c.name+' '+r.mode.weights[i]+'%').join(' · ')}<br>사주 풀이를 소재로 나누는 대화입니다. 실제 재정·계약·주거 결정은 당사자의 여건을 기준으로 삼으세요.</p></div>`)}
  <div class="endBook">${interest}<button class="mainbtn" data-act="backGuide">궁합으로 돌아가 답장하기</button><button class="shareOutline" data-act="printGuide">인쇄 · PDF 저장</button><small>인쇄 옵션에서 머리글과 바닥글을 꺼 주세요. 공유 주소가 인쇄될 수 있어요.</small></div></div>`;
 }

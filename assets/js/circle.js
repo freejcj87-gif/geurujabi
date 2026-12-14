@@ -124,7 +124,7 @@ function create(ui){
   const editor=`<section class="paper simple roomInfo"><h2>${mode==='live'?'실시간 모임 참여':'참여할 사람 입력'}</h2>
   <label for="nickname">단톡방에서 사용할 별칭</label><select id="nickname" class="ctl">${names()}</select>
   <p class="subtle">${mode==='live'?(HS_LAUNCH.cloud?'별칭과 일주·오행 요약을 모임을 연 때부터 최대 24시간 동안 Cloudflare에서 처리해요. 방에서 나가면 내 정보가, 방을 닫으면 모든 참여 정보가 지워져요. <a href="/privacy/" target="_blank" rel="noopener noreferrer">처리 안내</a>':'별칭과 일주·오행 요약을 방을 만든 시점부터 최대 24시간 동안 시험 서버에 보관해요. 나가거나 서버를 끄면 지워져요.'):'참여 링크에는 별칭과 일주·오행 요약이 담겨요. 이미 보낸 링크는 회수할 수 없어요.'} ${mode==='live'?'나가기 확인값을 이 브라우저에 최대 24시간 보관해요. 같은 브라우저에서 링크를 다시 열어 퇴장할 수 있어요. ':''}링크가 있는 누구나 보고 전달할 수 있어요. 이름과 생년월일시 원문은 제외합니다.</p>
-  <label class="ck"><input type="checkbox" id="allowRoom">본인 또는 허락받은 정보로 참여하고 공유에 동의해요.</label></section>`;
+  <label class="ck"><input type="checkbox" id="allowRoom">만 14세 이상이며, 본인 또는 허락받은 만 14세 이상 참여자의 정보로 모임에 참여하고 공유에 동의해요.</label></section>`;
   const header=`<header class="mast headerline"><button data-act="newPair" class="brand"><span class="stamp">緣</span>인연잡이</button><button data-act="leavePair" class="switch">첫 화면</button></header>`;
   const footer=`<footer class="foot"><p>단톡방 궁합은 재미로 보는 관계 풀이예요.</p>${HS_LAUNCH.cloud?'<button data-act="portal">모든 풀이</button>':''}<button data-act="privacy">개인정보·이용 안내</button><button data-act="reset">입력 지우기</button></footer>`;
   const top=expired?`<section class="paper simple"><h2>모임을 찾을 수 없어요</h2><p class="bodytext">방이 닫혔거나 기한이 끝난 주소입니다.</p>${action('again','새 모임 만들기')}</section>`:items.length?roster:mode==='start'?start:form?action('cancel','‹ 모임 선택으로','roomBack'):`<section class="paper simple">${warn||'모임을 여는 중이에요.'}${warn?action('refresh','다시 확인'):''}</section>`;
@@ -217,6 +217,7 @@ function create(ui){
    }
  }
  async function submit(profile){
+   profile={...profile,kind:0,known:false};
    if(!form||busy||joining||!by('allowRoom'))return;
    if(!by('allowRoom').checked){status('참여하기 전 공유 범위를 확인하고 동의해 주세요.');by('allowRoom').focus();return}
    const nick=+by('nickname').value;
