@@ -7,9 +7,10 @@ const campaign=new URLSearchParams(root.location?.search).get('utm_source');
 const source=['instagram','youtube','kakao','x','naver','google'].includes(campaign)?campaign:'direct';
 // 기존 공유 링크의 주제와 검증값을 유지한다. 네 독립 화면은 종목 DB 없이 동작한다.
 const entry=cloud&&root.document.querySelector('meta[name="hs-entry"]')?.content;
-const standalone=['bond','group','morning','manual'].includes(entry);
+const standalone=['bond','group','morning','manual','reading','year'].includes(entry);
+const groupEnabled=false;
 if(standalone){
- const fragment=root.location.hash||'#stock/'+entry;
+ const fragment=root.location.hash||'#stock/'+(['reading','year'].includes(entry)?'start':entry);
  root.history.replaceState(null,'',root.location.pathname+fragment);
 }else if(entry==='start'){
  const topic=root.document.body.dataset.start==='home'?'home':'stock';
@@ -17,17 +18,17 @@ if(standalone){
 }
 const allowed=['visit','saju','invite_open','share_try','invite_read','bond','answer','answer_read','group_join','group_result','guide','print','daily','manual_interest','daily_interest'];
 // 허용 전 동작은 보관하거나 소급 전송하지 않는다. 새로고침하면 다시 꺼진다.
-const details=['copy_ok','invite_done','guide_end','manual_wait','manual_pass','result_read','pair_open','daily_view'];
+const details=['copy_ok','invite_done','guide_end','manual_wait','manual_pass','result_read','pair_open','daily_view','daily_web','daily_pass'];
 const counted=new Set(),sending=new Set();
 let opted=false,declined=false,observer;
 function section(topic){
  if(!cloud)return topic;
  const page=root.location.pathname.split('/')[1];
- return ['love','shop','daily','group'].includes(page)?page:topic;
+ return ['love','shop','daily','group','me','year'].includes(page)?page:topic;
 }
 function id(action,topic){
- const key=['manual_interest','manual_wait','manual_pass'].includes(action)?'book_vote':action;
- return new Date(Date.now()+32400000).toISOString().slice(0,10)+'/'+(key==='visit'||key==='book_vote'||key==='daily_interest'?'all':section(topic))+'/'+key;
+ const key=['manual_interest','manual_wait','manual_pass'].includes(action)?'book_vote':['daily_interest','daily_web','daily_pass'].includes(action)?'daily_vote':action;
+ return new Date(Date.now()+32400000).toISOString().slice(0,10)+'/'+(key==='visit'||key==='book_vote'||key==='daily_vote'?'all':section(topic))+'/'+key;
 }
 async function count(action,topic){
  if(!enabled||!opted||(!allowed.includes(action)&&!(cloud&&details.includes(action))))return false;
@@ -45,10 +46,10 @@ function panel(view='',topic='stock'){
  if(!cloud)return '';
  const book=view==='guide',daily=view==='daily_view',survey=book||daily;
  const sent=survey&&counted.has(id(book?'manual_interest':'daily_interest',topic));
- const intro=book?'우리 둘의 사용설명서가 한 쌍에 4,900원이라면 구입하시겠어요?':daily?'아침마다 내 운세를 카카오톡으로 받는다면 월 900원에 구독하시겠어요?':'';
+ const intro=book?'우리 둘의 사용설명서가 한 쌍에 4,900원(부가세 포함)이라면 구입하시겠어요?':daily?'아침마다 내 운세를 카카오톡으로 받는다면 월 900원에 구독하시겠어요?':'';
  const vote=sent?'<p role="status">의견을 받았어요. 결제나 예약은 없어요.</p>':book?
   '<div class="voteRow"><button data-act="interest" data-kind="guide">4,900원에 살래요</button><button data-act="interest" data-kind="wait">더 고민할래요</button><button data-act="interest" data-kind="pass">무료로만 볼래요</button></div>':
-  '<button data-act="interest" data-kind="daily">월 900원이라면 관심 있어요</button>';
+  '<div class="voteRow"><button data-act="interest" data-kind="daily">월 900원이면 받을래요</button><button data-act="interest" data-kind="web">무료 웹으로 충분해요</button><button data-act="interest" data-kind="skip">아침 발송은 원하지 않아요</button></div>';
  const info='<span>날짜·화면·유입처별 이용 횟수와 선택한 응답을 최대 90일간 합산해요. 이름이나 사주 정보는 집계하지 않아요. 거절해도 모든 기능을 쓸 수 있어요. <a href="/privacy/" target="_blank" rel="noopener noreferrer">처리방침</a></span>';
  const state=opted?'<button data-act="statsOff">통계 참여 중 · 중지</button>':declined?'<button data-act="statsShow">선택 통계 안내 보기</button>':
   info+'<div><button data-act="statsOn">새로고침 전까지 동의</button><button data-act="statsOff">참여 안 함</button></div>';
@@ -83,7 +84,7 @@ function toggle(value,topic){
 }
 async function vote(button,topic){
  if(!opted||button.disabled)return;
- const event={guide:'manual_interest',wait:'manual_wait',pass:'manual_pass',daily:'daily_interest'}[button.dataset.kind];
+ const event={guide:'manual_interest',wait:'manual_wait',pass:'manual_pass',daily:'daily_interest',web:'daily_web',skip:'daily_pass'}[button.dataset.kind];
  if(!event)return;
  const row=button.closest('.trialBox');
  const fields=row?[...row.querySelectorAll('[data-act=interest]')]:[button];
@@ -96,10 +97,10 @@ async function vote(button,topic){
  }
 }
 function info(){
- return `<div class="launchText"><h3>어디에 남나요?</h3><p>이름과 생년월일시는 기기에서 계산해요. 본인 풀이의 입력은 탭을 닫을 때까지 기억할 수 있어요. 궁합 입력은 현재 화면에서만 써요. ‘입력 지우기’로 지울 수 있습니다.</p>
+ return `<div class="launchText"><h3>어디에 남나요?</h3><p>이름과 생년월일시는 기기에서 계산해요. 본인 풀이의 입력은 탭을 닫을 때까지 기억할 수 있어요. 궁합·운세에서 내 생일을 다른 풀이에 쓰도록 선택하면 이 탭에 기억해요. 상대의 입력과 고민은 저장하지 않아요. ‘입력 지우기’로 지울 수 있습니다.</p>
  <h3>공유하기 전에</h3><p>개인·궁합·답장 링크는 가진 사람이 일주와 오행 요약, 선택한 문구와 결과를 읽고 다시 전달할 수 있어요. 생년월일시 원문이 없어도 단서로 추정할 수 있어요. 상대와 먼저 상의하세요. 직접 보낸 링크와 브라우저 기록은 입력을 지워도 남습니다.</p>
- <p>단톡방 참여 링크에는 선택한 별칭과 각 사람의 사주 요약이 들어가요. 링크로 이어 가는 모임에는 만료·회수 기능이 없어요. 실명과 연락처는 받지 않아요.</p>
- ${cloud?'<p>실시간 모임을 이용하면 임의의 참여 번호, 선택한 별칭과 일주·오행 요약을 Cloudflare의 방 저장소에서 처리해요. 주소를 아는 분은 참여하고 결과를 볼 수 있습니다. 방을 열고 24시간이 지나면 접근이 끝나고 자동 삭제가 진행됩니다. 나가면 내 요약을, 방장이 닫으면 전체를 지워요. 나가기 확인값은 이 브라우저에 최대 24시간 유효하게 보관해요. 탭을 닫아도 같은 브라우저에서 같은 링크를 열면 나갈 수 있어요. <a href="/privacy/">자세한 처리 안내</a></p>':enabled?'<p>함께 모이는 방은 별칭과 사주 요약을 시험 서버 메모리에 최대 24시간 보관해요. 링크가 있는 사람이 읽거나 합류할 수 있어요. 나가면 내 요약을, 방을 닫으면 전체를 지워요. 같은 브라우저에서 쓸 수 있는 나가기 확인값을 최대 24시간 보관합니다.</p>':''}
+ ${groupEnabled?` <p>단톡방 참여 링크에는 선택한 별칭과 각 사람의 사주 요약이 들어가요. 링크로 이어 가는 모임에는 만료·회수 기능이 없어요. 실명과 연락처는 받지 않아요.</p>
+ ${cloud?'<p>실시간 모임을 이용하면 임의의 참여 번호, 선택한 별칭과 일주·오행 요약을 Cloudflare의 방 저장소에서 처리해요. 주소를 아는 분은 참여하고 결과를 볼 수 있습니다. 방을 열고 24시간이 지나면 접근이 끝나고 자동 삭제가 진행됩니다. 나가면 내 요약을, 방장이 닫으면 전체를 지워요. 나가기 확인값은 이 브라우저에 최대 24시간 유효하게 보관해요. 탭을 닫아도 같은 브라우저에서 같은 링크를 열면 나갈 수 있어요. <a href="/privacy/">자세한 처리 안내</a></p>':enabled?'<p>함께 모이는 방은 별칭과 사주 요약을 시험 서버 메모리에 최대 24시간 보관해요. 링크가 있는 사람이 읽거나 합류할 수 있어요. 나가면 내 요약을, 방을 닫으면 전체를 지워요. 같은 브라우저에서 쓸 수 있는 나가기 확인값을 최대 24시간 보관합니다.</p>':''}`:(cloud?'<p><a href="/privacy/">자세한 처리 안내</a></p>':'')}
  <h3>외부 연결</h3><p>공개판의 공유창에서 카카오 공유 기능을 불러와요. 전송하려면 직접 받는 분을 선택해야 해요. 사용설명서와 아침 운세는 체험용이에요. 결제와 자동 발송은 없습니다.</p>
  ${enabled?`<h3>선택 사항 · 이번 화면 이용 통계</h3><p>허용한 시점부터 새로고침 전까지 화면·유입 경로·동작과 선택한 설문 응답 건수만 ${cloud?'날짜별로 더합니다.':'시험 서버에서 더합니다.'} 원문 주소, 생년월일, 사주 요약, 대화방이나 개인 식별값은 보내지 않아요. ${cloud?'합계는 최근 90일분만 유지하며 매일 정리해요.':'서버를 끄면 합계도 지워져요.'}</p><label class="ck"><input type="checkbox" id="hsOpt" ${opted?'checked':''}>통계에 참여할게요</label>`:''}</div>`;
 }
@@ -190,7 +191,43 @@ const charms=[
  ['쇠','은색','#afb9c0',[4,9],['외출할 때 은빛 시계나 작은 금속 장식을 골라 보세요.','책상 {방향}에 금속 펜을 두고, 할 일을 한 줄 적어 보세요.','{숫자}분만 시간을 내서 가방 속 열쇠와 동전을 정리해 봐요.','약속 장소는 {방향}에 있는 은빛 간판의 가게로 골라 봐요.']],
  ['물','남색','#243f69',[1,6],['약속 장소는 {방향}의 물가가 보이는 찻집으로 골라 보세요.','{방향}으로 걸어갈 일이 있다면 물소리가 들리는 길을 골라 봐요.','생각을 정리할 땐 빗소리를 작게 틀고 {숫자}분 동안 귀 기울여 봐요.','색을 고르기 어렵다면 차분한 남색 옷이나 소품을 꺼내 봐요.']]
 ];
-function dayReading(p,day,round){
+// 일별 운세의 기준 시각은 한국 정오. 월주·연주는 그 시각의 절입 기준이다.
+// 이 캐시에는 공통 달력만 둔다. 생일과 운세 결과는 저장하지 않는다.
+const calendarCache=new Map();
+function seasonAt(y,m,d){
+ const key=y*10000+m*100+d;
+ if(calendarCache.has(key))return calendarCache.get(key);
+ const E=root.SajuEngine;
+ const years=[y-1,y];
+ let tone=null;
+ for(const yr of years){
+   const months=E.monthPillars(yr);
+   if(!months)continue;
+   const stamp=[y,String(m).padStart(2,'0'),String(d).padStart(2,'0')].join('-')+' 12:00';
+   const month=months.find(x=>x.start<=stamp&&x.end>stamp);
+   if(month){tone={month,year:E.yearPillar(yr)};break}
+ }
+ if(calendarCache.size>420)calendarCache.clear();
+ calendarCache.set(key,tone);
+ return tone;
+}
+// 60일 뒤 같은 일진이 돌아올 때도 장면이 달라지도록 일련 날짜와 60일 구간을 함께 쓴다.
+const extraTips=[
+ ['길에서 만난 나무 한 그루의 달라진 곳을 찾아봐요.','{방향} 창문을 열어 잎이 흔들리는 소리를 잠시 들어요.','초록색 펜으로 새로 배우고 싶은 일에 밑줄을 그어 보세요.','{숫자}분 동안 미뤄 둔 첫 장을 펼쳐 읽어 보세요.','오늘 식탁에 초록 채소 한 가지를 더해 봐요.','늘 지나치던 꽃집 앞에서 마음에 드는 잎 하나를 눈에 담아요.','새 계획에 이름을 붙여 작은 쪽지에 적어 두세요.','오래된 사진에서 내가 자란 순간 하나를 찾아봐요.'],
+ ['고마웠던 장면을 하나 골라 그 사람에게 문자로 들려주세요.','해가 지기 전 {방향} 하늘의 색을 살펴봐요.','따뜻한 빛이 드는 자리에 앉아 {숫자}분 동안 차를 마셔요.','다홍색이 담긴 사진을 한 장 찍어 오늘을 기록해요.','잘한 일 하나를 작은 소리로 읽고 하루를 닫아 봐요.','다음 만남에 꺼내고 싶은 반가운 소식을 골라봐요.','아침 햇살이 닿는 자리에 오늘 읽을 책을 놓아보세요.','따뜻한 한 끼를 차려 접시에 색을 하나 더해봐요.'],
+ ['{방향} 선반에 늘 쓰는 물건의 자리를 정해 주세요.','조용한 길에서 발바닥이 닿는 감각을 천천히 느껴 봐요.','식탁 한 칸을 비워 편하게 쉬어 갈 곳을 만들어 보세요.','현관에서 손에 닿는 물건 한 가지를 제자리에 놓아봐요.','{숫자}분 동안 집 안의 익숙한 자리를 정돈해요.','오늘 가장 든든했던 한마디를 달력 한쪽에 옮겨 적어요.','좋아하는 그릇에 간단한 간식을 담아 봐요.','흙빛 표지의 수첩에 내일 지키고 싶은 약속 하나를 적어요.'],
+ ['은빛 숟가락을 놓고 한 끼만큼은 화면을 멀리 두세요.','{방향} 서랍에서 다 쓴 물건 하나를 찾아 정리해요.','{숫자}분 동안 필요 없는 알림을 골라 정리해 봐요.','날짜가 지난 쪽지를 골라 책상 한쪽을 비워요.','여러 가지 계획 중 오늘 마칠 하나에만 표시해요.','깨끗이 닦은 거울 앞에서 오늘의 나에게 인사를 건네요.','클립 하나로 흩어진 메모를 한곳에 묶어 보세요.','내일 아침 바로 꺼낼 열쇠를 눈에 잘 보이게 놓아봐요.'],
+ ['평소 좋아한 노래를 골라 끝까지 조용히 들어봐요.','{방향} 창가에 앉아 구름이 가는 쪽을 잠시 바라봐요.','물 한 잔을 따르고 다음 약속 전 {숫자}분을 비워두세요.','하루 끝에 남은 생각 한 줄을 남색 펜으로 적어 봐요.','오늘 들은 말 중 마음에 남은 곳에 밑줄을 그어 봐요.','익숙한 산책길에 물가가 있다면 잠시 발걸음을 늦춰요.','컵을 헹구는 동안 물 흐르는 소리에만 귀를 기울여요.','길게 쓴 메모를 덮고 한 호흡 쉰 뒤 다시 읽어 보세요.']
+];
+const moreNotes=[
+ ['급한 결제라면 받는 곳과 금액을 소리 내어 읽어 보세요.','이번 주에 한번 쓰고 남겨 둔 물건을 떠올려 봐요.','미뤄 둔 정산 한 건을 마치면 한결 가벼워져요.'],
+ ['짧은 답장에 내 걱정을 보태기 전에 한번 물어보세요.','둘이 좋아하는 작은 간식을 하나씩 골라봐요.','지금도 기억나는 다정한 장면을 구체적으로 들려줘요.'],
+ ['시작 전에 어디까지 맡았는지 한 줄로 확인해 보세요.','처음 세운 목표에 맞게 중간 결과를 하나 정리해요.','가장 집중하기 좋은 시간에 밀린 한 가지를 끝내 봐요.'],
+ ['답하기 어려운 부탁에는 생각할 시간을 먼저 달라고 해요.','오늘 대화에서 한 번쯤 상대의 마지막 말까지 기다려 봐요.','서로 알면 좋을 두 사람에게 소개해도 될지 물어봐요.'],
+ ['오늘 꼭 하지 않아도 되는 일 하나를 다음 칸으로 옮겨 봐요.','일과 일 사이 잠깐 창밖을 바라보는 시간을 넣어요.','아껴 둔 기운을 좋아하는 취미 한 가지에 써봐요.'],
+ ['약속 장소와 출구가 맞는지 출발 전에 한 번 더 봐요.','가는 길에 들를 곳을 한 줄로 적어 동선을 맞춰요.','가까운 전시나 작은 서점에 잠시 들러 보세요.']
+];
+function dayReading(p,day,round,tone,serial){
  const A=root.TJ_ANALYSIS,self=A.STEM_EL[p.stem],sky=A.STEM_EL[day.stem],earth=A.BR_EL[day.branch];
  const kind=e=>(e-self+5)%5;
  const fit=e=>e===p.first?12:e===p.second?6:(p.top&(1<<e))?-10:-4;
@@ -199,15 +236,20 @@ function dayReading(p,day,round){
  const diff=hasBranch?Math.abs(day.branch-p.branch):-1;
  const link=!hasBranch?0:diff===6?-2:(p.branch+day.branch)%12===1?2:[0,4,8].includes(diff)?1:0;
  const tandem=link===2?'육합':link===-2?'충':diff===0?'같은 일지':link===1?'삼합 두 글자':'';
- const cycle=round+day.branch+p.stem+(hasBranch?p.branch:0);
+ const mon=tone?.month,yr=tone?.year;
+ const cycle=round+day.branch+p.stem+(hasBranch?p.branch:0)+(mon?mon.branch+mon.stem+yr.stem:0);
+ const monthEl=mon?A.BR_EL[mon.branch]:earth;
+ const yearEl=yr?A.STEM_EL[yr.stem]:sky;
  // 지지 한 바퀴를 네 계절로 나눠 이동운에만 변화 폭을 반영한다.
  const movement=!hasBranch?0:[3,9].includes(diff)?14:diff===6?7:[0,5,7].includes(diff)?-3:1;
  // 일간과 일진 천간의 음양이 같은지에 따라 분야별로 1~2점씩만 조절한다.
  const polarity=day.stem%2===p.stem%2?1:-1;
  const areas=fields.map(([label,weights,weight,icon,lines],idx)=>{
-   const score=Math.max(40,Math.min(99,Math.round(71+tint+weights[kind(sky)]+weights[kind(earth)]*.55+weight*link+polarity*[2,-2,1,2,-1,-2][idx]+(idx===5?movement:0))));
+   const season=tone?Math.round((weights[kind(monthEl)]*2+weights[kind(yearEl)]+fit(monthEl))/9):0;
+   const score=Math.max(40,Math.min(99,Math.round(71+tint+weights[kind(sky)]+weights[kind(earth)]*.55+weight*link+polarity*[2,-2,1,2,-1,-2][idx]+(idx===5?movement:0)+season)));
    const band=score>=83?2:score>=69?1:0;
-   return {label,icon,score,note:lines[band][((cycle+day.stem+idx)%3+3)%3]};
+   const index=(serial+Math.floor(serial/60)+idx+p.stem+(hasBranch?p.branch:0)+p.first)%4;
+   return {label,icon,score,note:[...lines[band],moreNotes[idx][band]][(index+4)%4]};
  });
  const total=Math.round(areas.reduce((sum,f)=>sum+f.score,0)/areas.length);
  const ranked=areas.map((_,i)=>i).sort((a,b)=>areas[b].score-areas[a].score);
@@ -218,12 +260,14 @@ function dayReading(p,day,round){
  const pick=extra?p.second:p.first;
  const [element,color,swatch,numbers,tips]=charms[pick];
  const dirs=A.DIRS.filter(d=>d.el===pick);
- const dir=dirs[Math.abs(round+day.branch+p.stem)%dirs.length];
- const number=numbers[Math.abs(cycle+Math.floor(day.stem/2))%2];
+ const dir=dirs[Math.abs(cycle+Math.floor(round/6))%dirs.length];
+ const number=numbers[Math.abs(cycle+Math.floor(day.stem/2)+Math.floor(round/6))%2];
  const reason=extra?`오늘 일진에 ${A.EL_K[p.first]} 기운이 있어요. 내게 두 번째로 필요한 ${A.EL_K[pick]} 기운을 더해 봐요.`:
    present(pick)?`내게 필요한 ${A.EL_K[pick]} 기운이 오늘 일진에도 있어요. 그 기운을 살려 봐요.`:`내게 필요한 ${A.EL_K[pick]} 기운이 오늘 일진에는 없어, 일상에서 보태면 좋아요.`;
  const direction=dir.name+'쪽';
- const tip=tips[Math.abs(cycle+pick)%tips.length].replace('{방향}',direction).replace('{숫자}',String(number));
+ const options=tips.concat(extraTips[pick]);
+ const cursor=serial+Math.floor(serial/60)+pick+p.stem+(hasBranch?p.branch:0);
+ const tip=options[((cursor%options.length)+options.length)%options.length].replace('{방향}',direction).replace('{숫자}',String(number));
  const lucky={element,han:A.EL_H[pick],ko:A.EL_K[pick],color,swatch,number,direction,angle:dir.deg,tip,reason};
  return {total,areas,best,care,lucky,relation:tandem};
 }
@@ -238,8 +282,11 @@ function daily(p,instant=Date.now()){
  const round=Math.floor((Math.floor(date.getTime()/86400000)-day.stem)/10);
  const turn=((round+p.stem+p.first+2*p.second)%4+4)%4;
  const [subject,advice,caution,thought]=letters[kind][2*turn+day.stem%2];
- const fortune=dayReading(p,day,round);
- return {day:date.toISOString().slice(0,10),date:m+'월 '+d+'일 · '+sign,name,subject,intro:(day.stem%2?later:mood)[kind],advice,caution,thought,why:fortune.lucky.reason,...fortune};
+ const tone=seasonAt(y,m,d),fortune=dayReading(p,day,round,tone,Math.floor(date.getTime()/86400000));
+ const E=root.SajuEngine,signOf=v=>E.STEMS_KO[v.stem]+E.BRANCHES_KO[v.branch];
+ const until=tone?Math.ceil((Date.parse(tone.month.end.slice(0,10)+'T00:00:00Z')-Date.UTC(y,m-1,d))/86400000):null;
+ const period=tone?signOf(tone.year)+'년 '+signOf(tone.month)+'월 · '+tone.month.termName:'';
+ return {day:date.toISOString().slice(0,10),date:m+'월 '+d+'일 · '+sign,until,period,name,subject,intro:(day.stem%2?later:mood)[kind],advice,caution,thought,why:fortune.lucky.reason,...fortune};
 }
 const namesOfDay=['오늘','내일','모레'];
 function ofDate(msg,offset){
@@ -254,6 +301,13 @@ function morningPage(p,offset,instant=Date.now()){
  const x=daily(p,instant+offset*86400000);
  if(!x)return '<p>이 날짜의 달력 자료가 없습니다.</p>';
  const t=namesOfDay[offset],l=x.lucky;
+ const days=Array.from({length:7},(_,i)=>daily(p,instant+(offset-6+i)*86400000));
+ const delta=x.total-(days[5]?.total??x.total);
+ const change=delta===0?'전날과 같은 점수':'전날보다 '+Math.abs(delta)+'점 '+(delta>0?'높아요':'낮아요');
+ const week=days.every(Boolean)?`<details class="luckFold"><summary>${change} · 7일 흐름</summary>
+ <div class="weekDots">${days.map(a=>`<div><b>${a.total}</b><i style="height:${a.total-30}px"></i><small>${+a.day.slice(5,7)}/${+a.day.slice(-2)}</small></div>`).join('')}</div>
+ <p>선택한 날까지 일주일을 같은 기준으로 다시 계산했어요. 점수는 하루를 계획할 때 가볍게 참고해 주세요.</p></details>`:'';
+ const next=offset===0?daily(p,instant+86400000):null;
  const points=x.areas.map((f,i)=>`<button type="button" data-act="fortuneField" data-axis="${i}" aria-controls="luckDetail" aria-pressed="${i===x.best}">
   <span>${f.label}</span><strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${f.icon}"/></svg>${f.score}<small>점</small></strong>
  </button>`).join('');
@@ -271,6 +325,8 @@ function morningPage(p,offset,instant=Date.now()){
  <div class="luckTopics" role="group" aria-label="분야별 운세 점수와 조언">${points}</div>
  <div id="luckDetail" aria-live="polite">${fieldNote(x,x.best,offset)}</div>
  <p class="subtle">재물운은 일상에서 돈을 쓰고 챙기는 습관을 살펴요. 주식 종목이나 투자 시점과 무관해요.</p>
+ ${week}
+ ${next?`<p class="dayHint"><b>내일 미리보기 · ${next.areas[next.best].label}</b>${ofDate(next.areas[next.best].note,1)}${x.until==null?'':`<small>${x.until===0?'오늘 오후 월주가 바뀌어요.':'다음 절입까지 '+x.until+'일 남았어요.'}</small>`}</p>`:''}
  <section class="luckGuide"><div class="luckGuideTop">
   <span class="luckSeal" aria-hidden="true">${l.han}</span>
   <h3>${t}${offset===2?'는':'은'} <em>${l.element}(${l.ko})</em> 기운을 가까이</h3>
@@ -282,11 +338,11 @@ function morningPage(p,offset,instant=Date.now()){
  </div>
  <p class="luckTip">${l.tip}</p><p class="luckReason">${ofDate(l.reason,offset)}</p>
  </section>
- <details class="luckFold"><summary>호선생의 아침 편지 · ${ofDate(x.subject,offset)}</summary>
+ <details class="luckFold" open><summary>호선생의 아침 편지 · ${ofDate(x.subject,offset)}</summary>
  <p>${x.name}의 아침입니다. ${ofDate(x.intro,offset)}</p>
  <p><b>작은 실천</b>${ofDate(x.advice,offset)}</p><p><b>한 번 더 살필 일</b>${ofDate(x.caution,offset)}</p><p><b>하루 한 질문</b>${ofDate(x.thought,offset)}</p></details>
  <details class="luckFold"><summary>점수와 행운의 선택은 어떻게 정했나요?</summary>
- <p>한국 시간 자정에 날짜가 바뀌어요. 태어난 날의 기운(${x.name})과 ${x.date.split(' · ')[1]}의 두 글자를 비교하고, 내게 필요한 오행이 있는지 살폈어요. 두 날의 음양에 따라 분야별로 1~2점을 조절해요.${x.relation?' 두 날의 지지 관계는 ‘'+x.relation+'’으로 읽었어요.':''}</p>
+ <p>한국 시간 자정에 날짜가 바뀌어요. 태어난 날의 기운(${x.name})과 ${x.date.split(' · ')[1]}의 두 글자를 비교하고, 내게 필요한 오행이 있는지 살폈어요. ${x.period?'한국 시간 정오의 '+x.period+' 기준으로 월지와 연간의 오행도 조금씩 반영했어요. ':''}두 날의 음양에 따라 분야별로 1~2점을 조절해요.${x.relation?' 두 날의 지지 관계는 ‘'+x.relation+'’으로 읽었어요.':''}</p>
  <p>재물운은 자원을 다루는 힘, 직장·학업운은 책임을 맡는 힘에 무게를 뒀어요. 애정운은 마음의 표현, 대인운은 협력, 이동운은 두 날의 지지 사이 거리를 더 살폈어요. 활력운은 쉬고 움직이는 리듬을 뜻해요.${p.known===false?' 태어난 시간을 몰라 시주를 빼고 계산했어요.':''}</p>
  <p>종합운은 여섯 점수의 평균을 반올림한 값이에요. (${x.areas.map(f=>f.score).join(' + ')}) ÷ 6 ≈ ${x.total}점</p>
  <p>점수는 100점 기준으로 호선생이 만든 오락용 해석이에요. 방향과 색, 숫자는 오행에 맞춰 고른 상징이에요. 중요한 결정은 실제 상황을 살펴 내려 주세요.</p></details></section>`;
@@ -309,7 +365,7 @@ function dailyText(x){
  return ['[호선생의 오늘 운세]',x.date+' · '+x.name+' · 종합운 '+x.total+'점',
    x.areas.slice(0,3).map(f=>f.label+' '+f.score+'점').join('  '),x.areas.slice(3).map(f=>f.label+' '+f.score+'점').join('  '),
    x.areas[x.best].label+' · '+x.areas[x.best].note,x.areas[x.care].label+' · '+x.areas[x.care].note,
-   '행운의 선택 · '+l.element+'('+l.ko+') · '+l.direction+' · '+l.color+' · 숫자 '+l.number,l.tip,'오락용 풀이입니다.'].join('\n');
+   '행운의 선택 · '+l.element+'('+l.ko+') · '+l.direction+' · '+l.color+' · 숫자 '+l.number,l.tip,'하루 한 질문 · '+x.thought,'오락용 풀이입니다.'].join('\n');
 }
-root.HS_LAUNCH=Object.freeze({cloud,standalone,enabled,toggle,count,info,panel,observe,vote,daily,dailyText,morning,morningPage,fieldNote,interest});
+root.HS_LAUNCH=Object.freeze({cloud,entry,groupEnabled,standalone,enabled,toggle,count,info,panel,observe,vote,daily,dailyText,morning,morningPage,fieldNote,interest});
 })(typeof window!=='undefined'?window:globalThis);

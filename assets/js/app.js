@@ -4,6 +4,10 @@
 const $=id=>document.getElementById(id);
 const app=$('app'),sheet=$('sheet');
 const standalone=!!window.HS_LAUNCH?.standalone,assetBase=standalone?new URL('/stock/',location.href):document.baseURI;
+const personalPage=['year','reading'].includes(window.HS_LAUNCH?.entry),yearPage=window.HS_LAUNCH?.entry==='year';
+const letters=window.HS_READING;
+let concern=null;
+if('scrollRestoration' in history)history.scrollRestoration='manual';
 const A=window.TJ_ANALYSIS,C=TJ_CONTENT,R=TJ_REGIONS,E=SajuEngine,S=GR_STOCK,G=GR_CONTENT,SEC=window.GR_SECTORS,STK=standalone?null:S.attachAll(GR_STOCKS,GR_STOCKS_ALL);
 const H=window.HOME_LABELS,entryProduct=document.body.dataset.start;
 const invite=window.HS_INVITE,duo=window.HS_TOGETHER;
@@ -27,14 +31,14 @@ const bullet=items=>`<ul class="block-list">${items.filter(Boolean).map(item=>`<
 const check=(id,label,selected=false)=>`<label class="ck"><input type="checkbox" id="${id}" ${selected?'checked':''}>${label}</label>`;
 const btn=(cap,act)=>`<button type="button" class="link" data-act="${act}">${cap}${chevron}</button>`;
 const num=n=>String(n).padStart(2,'0');
-const now=new Date(),baseYear=now.getFullYear(),defaultYear=baseYear+(now.getMonth()>=9?1:0);
+const now=new Date(Date.now()+32400000),baseYear=now.getUTCFullYear(),defaultYear=baseYear+(yearPage||now.getUTCMonth()>=9?1:0);
 const years=[baseYear,baseYear+1,baseYear+2];
 const empty={name:'',date:'',time:'',cal:'solar',leap:false,unknown:false,sex:'',fix:true,zip:'whole'};
 const fictitious={...empty,date:'1990.05.15',time:'14:30',sex:'M'};
 let form={...empty},demo=false,product=entryProduct,step='start',tab='sum',year=defaultYear;
 let weekends=false,market='all',picks=[],homeId='',trade='sale',budget='',rd=null,currMonth=null,openCode=null,moreSectors=false,toastTimer;
 const home=()=>product==='home';
-const brand=()=>standalone?'호선생':home()?H.name:'그루잡이';
+const brand=()=>personalPage?(yearPage?'신년운세':'내 사주'):standalone?'호선생':home()?H.name:'그루잡이';
 const subject=()=>home()?H.subject:'주식';
 const sample=()=>demo?fictitious:form;
 const view=()=>home()?rd.timing:rd.stock.calendar;
@@ -45,7 +49,25 @@ const type=()=>G.typeView(rd.stock.type);
 const tabs=()=>home()?[['sum','요약'],['dir',H.dir],['town',H.town],['house','집안'],['time',H.month]]:[['sum','요약'],['type','기질'],['sector','업종'],['stock','종목'],['time','월별']];
 // 입력은 페이지 주소나 브라우저 방문 기록에 넣지 않는다. 같은 탭의 새로고침만 복원한다.
 const sessionEntry=['home','stock'].includes(history.state?.entry)?history.state.entry:entryProduct;
-const storageKey='hoseonsaeng.v1.'+sessionEntry;
+const storageKey='hoseonsaeng.v1.'+(personalPage?'me':sessionEntry);
+function recent(){
+ try{
+  const key=sessionStorage.getItem('hoseonsaeng.v1.last');
+  if(!['stock','home','me','personal'].includes(key))return null;
+  const f=JSON.parse(sessionStorage.getItem('hoseonsaeng.v1.'+key))?.form;
+  if(!f||typeof f.date!=='string'||typeof f.time!=='string'||!/^\d{4}\.\d{2}\.\d{2}$/.test(f.date))return null;
+  return {...empty,date:f.date,time:f.unknown?'':f.time.slice(0,5),cal:f.cal==='lunar'?'lunar':'solar',unknown:!!f.unknown,leap:!!f.leap,fix:!!f.fix,zip:f.zip==='split'?'split':'whole',sex:['M','F'].includes(f.sex)?f.sex:''};
+ }catch{return null}
+}
+function reuseDate(){
+ const f=recent();if(!f||!$('birth'))return;
+ for(const id of ['date','time'])$(id).value=f[id];
+ for(const id of ['unknown','leap','fix'])$(id).checked=f[id];
+ for(const name of ['cal','zip','sex'])document.querySelectorAll('input[name="'+name+'"]').forEach(x=>x.checked=x.value===f[name]);
+ $('leapWrap').hidden=f.cal!=='lunar';
+ $('unknown').dispatchEvent(new Event('change',{bubbles:true}));
+ clearIssue();$('century').innerHTML='';$('date').focus();
+}
 let personal=null;
 function settings(){
  return {year,market,trade,budget,homeId,weekends,picks:[...picks]};
@@ -62,12 +84,12 @@ function applySettings(o={}){
 }
 function keep(){
  if(demo||step==='start'||!rd)return;
- try{sessionStorage.setItem(storageKey,JSON.stringify({form:{...form,time:form.unknown?'':form.time},...settings()}))}catch{/* 저장이 차단된 기기에서도 풀이 가능 */}
+ try{sessionStorage.setItem(storageKey,JSON.stringify({form:{...form,time:form.unknown?'':form.time},...settings()}));sessionStorage.setItem('hoseonsaeng.v1.last',personalPage?'me':sessionEntry)}catch{/* 저장이 차단된 기기에서도 풀이 가능 */}
 }
 function restore(){
  try{
    const s=JSON.parse(sessionStorage.getItem(storageKey)),f=s?.form;
-   if(!f||!['M','F'].includes(f.sex)||typeof f.date!=='string'||typeof f.time!=='string'||!/^\d{4}\.\d{2}\.\d{2}$/.test(f.date))return false;
+   if(!f||!(personalPage?['','M','F']:['M','F']).includes(f.sex)||typeof f.date!=='string'||typeof f.time!=='string'||!/^\d{4}\.\d{2}\.\d{2}$/.test(f.date))return false;
    form={name:typeof f.name==='string'?f.name.slice(0,10):'',sex:f.sex,date:f.date,time:f.unknown?'':f.time.slice(0,5),unknown:!!f.unknown,leap:!!f.leap,cal:f.cal==='lunar'?'lunar':'solar',fix:!!f.fix,zip:f.zip==='split'?'split':'whole'};
    applySettings(s);return true;
  }catch{return false}
@@ -75,7 +97,7 @@ function restore(){
 function reset(){
  forgetPair();
  demo=false;personal=null;form={...empty};applySettings();rd=null;
- try{for(const topic of ['stock','home'])sessionStorage.removeItem('hoseonsaeng.v1.'+topic)}catch{}
+ try{for(const topic of ['stock','home','me','personal','last'])sessionStorage.removeItem('hoseonsaeng.v1.'+topic)}catch{}
  stage('start');toast('이 탭의 입력과 선택을 지웠습니다.');
 }
 function setDemo(value){
@@ -84,19 +106,26 @@ function setDemo(value){
  else{applySettings(personal||{});personal=null}
  demo=value;
 }
+function menuLinks(){
+ const items=[['me','내 사주'],['daily','오늘의 운세'],['year','신년운세'],['love','인연잡이 · 두 사람 궁합'],['shop','우리 둘의 사용설명서'],['stock','그루잡이 · 주식 풀이'],['home',H.name+' · '+H.subject+' 풀이']];
+ return (launch.cloud?'<button data-act="portal"><small>虎</small>호선생 홈</button>':'')+items.map(([key,name],i)=>{
+ const attr=launch.cloud?'data-path="'+key+'"':key==='love'?'data-act="openBond"':key==='stock'||key==='home'?'data-product="'+key+'"':'';
+ return attr?`<button ${attr} ${location.pathname==='/'+key+'/'?'aria-current="page"':''}><small>0${i+1}</small><span class="f1">${name}</span>${chevron}</button>`:'';
+ }).join('')+(launch.groupEnabled?'<button data-act="openGroup">단톡방 궁합</button>':'');
+}
+const navTools=()=>`${launch.cloud?'<button class="switch" data-act="portal">홈</button>':''}<button type="button" class="switch" data-act="menu">전체 메뉴</button>`;
 function header(){
  const back=step==='result'?'saju':'start';
  return `<header class="mast ${step==='start'?'':'headerline'}"><div class="row">
  ${step!=='start'?`<button type="button" class="square" aria-label="${back==='saju'?'기본 사주':'입력'}로 돌아가기" data-act="${back}">${svg('back')}</button>`:''}
- <button type="button" data-act="start" class="brand" aria-label="${brand()} 처음으로"><span class="stamp" aria-hidden="true">${home()?'宅':'株'}</span>${brand()}</button></div>
- <div class="years">${step==='start'?'<button type="button" data-act="openBond" class="heartNav"><span aria-hidden="true">♥</span> 궁합</button>':''}${step==='result'?`<button type="button" class="yearbtn" data-act="conditions" aria-label="풀이 조건 변경">${svg('settings')}${year}년</button>`:''}
- <button type="button" class="switch" data-act="switch">${svg('swap')}${home()?'주식':H.subject}편 보기</button></div></header>`;
+ <button type="button" data-act="start" class="brand" aria-label="${brand()} 처음으로"><span class="stamp" aria-hidden="true">${personalPage?'虎':home()?'宅':'株'}</span>${brand()}</button></div>
+ <div class="years">${step==='result'?`<button type="button" class="yearbtn" data-act="conditions" aria-label="풀이 조건 변경">${svg('settings')}${year}년</button>`:''}${navTools()}</div></header>`;
 }
 function foot(){
- return `<footer class="foot">${step==='start'?`<p>${home()?H.cardNote:'오락용 명리 풀이입니다. 투자 권유가 아닙니다.'}</p>`:step==='result'&&tab!=='sum'?`<p>${home()?H.cardNote:esc(G.SHORT_NOTE)}</p>`:''}
- ${!home()&&step==='start'?'<button type="button" data-act="gallery">아홉 기질 둘러보기</button>':''}
+ return `<footer class="foot">${personalPage?'<p>나를 돌아보기 위한 전통 명리 해석입니다. 중요한 선택은 현실의 사정과 함께 살펴보세요.</p>':step==='start'?`<p>${home()?H.cardNote:'오락용 명리 풀이입니다. 투자 권유가 아닙니다.'}</p>`:step==='result'&&tab!=='sum'?`<p>${home()?H.cardNote:esc(G.SHORT_NOTE)}</p>`:''}
+ ${!personalPage&&!home()&&step==='start'?'<button type="button" data-act="gallery">아홉 기질 둘러보기</button>':''}
  ${step==='start'?'<button type="button" class="rReplay" data-act="motionDemo">연출 체험</button>':step==='saju'||(!home()&&step==='result'&&tab==='sum')?'<button type="button" class="rReplay" data-act="replay">연출 다시 보기</button>':''}
- ${step==='start'?'<button type="button" data-act="invite">친구 초대하기</button>':''}
+ ${!personalPage&&step==='start'?'<button type="button" data-act="invite">친구 초대하기</button>':''}
  <button type="button" data-act="method">풀이 기준과 유의사항</button>
  ${launch.cloud?'<button type="button" data-act="portal">모든 풀이</button>':''}
  <button type="button" data-act="privacy">개인정보·이용 안내</button>
@@ -106,62 +135,73 @@ function entry(){
  return `<div class="welcome dark">
  <i class="moon" aria-hidden="true"></i><svg class="land" aria-hidden="true"><use href="#land"/></svg>
  <img class="master" src="${home()?ART.compass:ART.brush}" alt="${home()?'패철을 든':'붓을 든'} 호선생">
- <div class="welcome-copy"><p class="little">호선생의 사주풀이</p>
- <h1>사주로 찾는<br><em>나의 ${subject()}</em></h1>
- <p>${home()?H.hero:'나의 투자 기질과<br>종목 궁합을 알아보세요.'}</p></div></div>
+ <div class="welcome-copy"><p class="little">호선생의 무료 사주풀이</p>
+ <h1>${personalPage?yearPage?`${year}년<br><em>나의 한 해</em>`:'내 마음에<br><em>온 편지</em>':`사주로 찾는<br><em>나의 ${subject()}</em>`}</h1>
+ <p>${personalPage?yearPage?'입춘부터 열두 달,<br>한 달에 한 가지씩 짚어봐요.':'요즘 어떤 하루를 보내세요?<br>태어난 날부터 풀어볼게요.':home()?H.hero:'나의 투자 기질과<br>종목 궁합을 알아보세요.'}</p></div></div>
  ${incoming?'<button type="button" data-act="letter" class="backToLetter">친구가 보낸 풀이로 돌아가기</button>':''}
  ${birthForm(form)}
- <div class="homeCircle"><button type="button" data-act="openGroup">단톡방 궁합 · 3~10명 ${chevron}</button></div>`;
+ ${launch.groupEnabled?`<div class="homeCircle"><button type="button" data-act="openGroup">단톡방 궁합 · 3~10명 ${chevron}</button></div>`:''}`;
 }
 function birthForm(f,pair=false,forDaily=false){
  const first=step==='first',circle=step==='group';
  return `<form id="birth" class="paper formbox ${pair?'pairForm':''}" novalidate autocomplete="off">
- <div class="topline between">${pair?`<h2>${forDaily?'내':circle?'참여자':!first&&incoming?.local?'상대의':'내'} 생년월일시</h2><small class="pairCount">${forDaily?'사흘 운세':circle?'단톡방':(first?'1':'2')+' / 2'}</small>`:`<h2>태어난 날과 시간</h2><button class="link" type="button" data-act="example">${svg('book')} 예시 보기${chevron}</button>`}</div>
+ <div class="topline between">${pair?`<h2>${forDaily?'내':circle?'참여자':!first&&incoming?.local?'상대의':'내'} 생년월일시</h2><small class="pairCount">${forDaily?'오늘부터 사흘':circle?'단톡방':(!first&&!incoming?.local?'내 정보만 입력':(first?'1':'2')+' / 2')}</small>`:`<h2>태어난 날과 시간</h2><button class="link" type="button" data-act="example">${svg('book')} 예시 보기${chevron}</button>`}</div>
+ ${!pair&&home()?`<p class="inputScope">${H.town} 풀이는 수도권 ${R.list.length}곳을 비교해요. ${H.dir}와 이삿날은 지역에 관계없이 볼 수 있어요.</p>`:''}
+ ${!circle&&(!pair||first||forDaily||!incoming?.local)&&recent()&&!f.date?'<button type="button" class="reuseDate" data-act="reuse">이 탭에서 본 내 생일 불러오기</button>':''}
  <div class="group"><div class="between rowhead"><label for="date" class="formlabel">생년월일</label>
  <div class="row"><span id="leapWrap" ${f.cal==='lunar'?'':'hidden'}>${check('leap','윤달',f.leap)}</span>${radio('cal',[['solar','양력'],['lunar','음력']],f.cal,'mini')}</div></div>
- <div class="combo" id="birthrow">${svg('calendar')}<input type="text" id="date" value="${esc(f.date)}" placeholder="연도 4자리 · 월 2자리 · 일 2자리" inputmode="numeric" maxlength="10" enterkeyhint="next" aria-describedby="error"></div></div>
+ <div class="combo" id="birthrow">${svg('calendar')}<input type="text" id="date" value="${esc(f.date)}" placeholder="예) 19900515 또는 900515" inputmode="numeric" maxlength="10" enterkeyhint="next" aria-describedby="error"></div><div id="century" aria-live="polite"></div></div>
  <div class="group"><div class="between rowhead"><label class="formlabel" for="time">태어난 시간</label>${check('unknown','시간 모름',f.unknown)}</div>
  <div id="timewrap" class="combo ${f.unknown?'off':''}">${svg('clock')}<input id="time" type="text" inputmode="numeric" value="${esc(f.time)}" placeholder="${f.unknown?'시간을 제외하고 풀이합니다':'시와 분 4자리 (24시간제)'}" maxlength="5" ${f.unknown?'disabled':''} aria-label="태어난 시간, 24시간제 네 자리" aria-describedby="error" enterkeyhint="done"></div></div>
- ${pair?'':`<div class="gender"><span class="formlabel">성별</span>${radio('sex',[['M','남성'],['F','여성']],f.sex)}</div>`}
+ ${pair||personalPage?'':`<div class="gender"><span class="formlabel">성별</span>${radio('sex',[['M','남성'],['F','여성']],f.sex)}</div>`}
  <details class="setting"><summary class="summary-toggle"><span class="iconlabel">${svg('settings')}${pair?'계산 설정':'이름과 계산 설정'} <span class="mininote">선택</span></span>${chevron}</summary>
  <div class="inner">${pair?'':`<label class="formlabel" for="name">이름 또는 별명</label><input class="ctl" type="text" id="name" placeholder="이름 없이도 볼 수 있어요" value="${esc(f.name)}" maxlength="10">`}
  ${check('fix','서울 기준 경도 차 보정',f.fix)}<span class="edlabel">밤 11시 이후의 일주</span>
  ${radio('zip',[['whole','다음 날'],['split','당일']],f.zip)}
  <p class="subtle">한국 출생 기준입니다. 태어난 곳의 시계에 표시된 시간을 적어 주세요.</p></div>
  </details><p class="error" id="error" hidden role="alert"></p>
- <button class="mainbtn" id="startBtn" type="submit">${forDaily?'내 운세 보기':circle?'모임에 참여하기':first?'다음 · 상대방 입력':pair?'우리 궁합 보기':'내 사주 풀이 보기'} ${svg('arrow')}</button>
- ${first?`<button type="button" data-act="askPair" class="askPair">${svg('invite')}내 사주만 보내고 상대에게 입력 부탁하기</button>`:''}
- <p class="entryhint">${svg('lock')}${forDaily?'입력은 기기에서 계산하고 기존 사주는 바꾸지 않아요.':circle?'생년월일시 원문은 모임에 보내지 않아요.':pair&&!first&&!incoming?.local?'내 입력과 궁합은 자동으로 전송되지 않아요.':'입력한 정보는 이 기기에서만 계산해요.'}</p></form>`;
+ ${pair&&!circle&&(first||!incoming?.local||forDaily)?'<label class="smallConsent"><input type="checkbox" id="rememberMine">내 생일을 이 탭의 다른 풀이에서도 쓰기 (선택)</label>':''}
+ <button class="mainbtn" id="startBtn" type="submit">${forDaily?'내 운세 보기':circle?'모임에 참여하기':first?'다음 · 상대방 입력':pair?'우리 궁합 보기':yearPage?'내 신년운세 보기':'내 사주 풀이 보기'} ${svg('arrow')}</button>
+ ${first&&!forDaily?`<button type="button" data-act="askPair" class="askPair">${svg('invite')}내 사주를 보내고 상대에게 입력 부탁하기</button>`:''}
+ ${step==='pair'&&incoming?.local&&!forDaily?`<button type="button" class="askPair" data-act="askFromSecond">${svg('invite')}대신 상대에게 입력 부탁하기</button>`:''}
+ <p class="entryhint">${svg('lock')}${forDaily?'선택한 경우에만 내 생일을 이 탭에 남겨요.':circle?'생년월일시 원문은 모임에 보내지 않아요.':pair&&!first&&!incoming?.local?'내 입력과 궁합은 자동으로 전송되지 않아요.':'기기에서 계산하고 이 탭에만 입력을 기억해요.'}</p></form>`;
 }
 function read(){
  if(!$('birth'))return;
  const field=k=>document.querySelector('input[name="'+k+'"]:checked')?.value||'';
  const filled={name:$('name')?.value.trim()||'',date:$('date').value,time:$('time').value,sex:field('sex'),cal:field('cal'),leap:$('leap').checked,unknown:$('unknown').checked,fix:$('fix').checked,zip:field('zip')};
- if(sheet.contains($('birth')))return filled;
+ if(sheet.contains($('birth'))||step==='morning')return filled;
  if(step==='group')groupDraft=filled;else if(step==='pair')pairDraft=filled;else if(step==='first')firstDraft=filled;else form=filled;
 }
 let previousKey='';
 function recalc(pair=false,dailyInput=null){
  const f=dailyInput||(pair?(step==='group'?groupDraft:step==='first'?firstDraft:pairDraft):sample()),d=f.date.replace(/\D/g,''),t=f.time.replace(/\D/g,'');
  if(d.length!==8 || +d.slice(0,4)<E.range.birthMin || +d.slice(0,4)>Math.min(baseYear,E.range.birthMax)) return ['date',`태어난 해는 ${E.range.birthMin}년부터 ${Math.min(baseYear,E.range.birthMax)}년까지입니다. 생년월일 여덟 자리를 확인해 주세요.`];
- if(!f.unknown && (t.length!==4||+t.slice(0,2)>23||+t.slice(2)>59))return ['time','시간을 24시간제 네 자리로 적거나 시간 모름을 선택해 주세요.'];
- if(!pair&&!f.sex)return ['sex','성별을 선택해 주세요. 대운을 계산할 때 씁니다.'];
- const input={name:f.name,gender:pair?null:f.sex,calendar:f.cal,year:+d.slice(0,4),month:+d.slice(4,6),day:+d.slice(6),leapMonth:f.cal==='lunar'&&f.leap,unknownTime:f.unknown,hour:f.unknown?null:+t.slice(0,2),minute:f.unknown?null:+t.slice(2),useTrueSolarTime:f.fix,ziMode:f.zip,moveYear:year,...(pair?{}:{homeId:homeId||null,mode:trade,budget:budget?+budget:null})};
+ if(!f.unknown && (t.length!==4||+t.slice(0,2)>23||+t.slice(2)>59))return ['time','시각은 00~23시, 분은 00~59분까지예요. 예를 들어 오후 2시 30분은 1430으로 입력해 주세요.'];
+ if(!pair&&!personalPage&&!f.sex)return ['sex','성별을 선택해 주세요. 대운을 계산할 때 씁니다.'];
+ const input={name:f.name,gender:pair||personalPage?null:f.sex,calendar:f.cal,year:+d.slice(0,4),month:+d.slice(4,6),day:+d.slice(6),leapMonth:f.cal==='lunar'&&f.leap,unknownTime:f.unknown,hour:f.unknown?null:+t.slice(0,2),minute:f.unknown?null:+t.slice(2),useTrueSolarTime:f.fix,ziMode:f.zip,moveYear:year,...(pair?{}:{homeId:homeId||null,mode:trade,budget:budget?+budget:null})};
  const cacheKey=JSON.stringify([product,input,picks]);
  if(!pair&&rd&&cacheKey===previousKey)return null;
  const reading=A.analyze(input,E,R);
  if(!reading.ok)return ['date',reading.error.message||'달력에 없는 날짜입니다. 생년월일을 확인해 주세요.'];
- const today=new Date(),birth=reading.engine.solar;
- if(new Date(birth.year,birth.month-1,birth.day)>today)return ['date','오늘보다 뒤의 날짜입니다. 생년월일을 확인해 주세요.'];
+ const birth=reading.engine.solar;
+ if(Date.UTC(birth.year,birth.month-1,birth.day)>Date.now()+32400000)return ['date','오늘보다 뒤의 날짜입니다. 생년월일을 확인해 주세요.'];
  if(pair){
    const profile=duo.profile(reading,'saju');
+   if(f!==fictitious&&$('rememberMine')?.checked&&$('birth')?.isConnected&&(dailyInput||step==='first'||step==='pair'&&!incoming?.local)){
+     try{
+       const mine={...f,name:'',sex:'',time:f.unknown?'':f.time};
+       sessionStorage.setItem('hoseonsaeng.v1.personal',JSON.stringify({form:mine}));
+       sessionStorage.setItem('hoseonsaeng.v1.last','personal');
+     }catch{toast('이 기기에서 탭 저장을 사용할 수 없어요.')}
+   }
    if(dailyInput)morningProfile=profile;
    else if(step==='group')groupEntry=profile;
    else if(step==='first'){incoming={local:true,topic:product,profile};pairMine=null}
    else pairMine=profile;
    return null;
  }
- if(!home())reading.stock=S.analyze(reading,SEC,STK,picks);
+ if(!home()&&!personalPage)reading.stock=S.analyze(reading,SEC,STK,picks);
  previousKey=cacheKey;rd=reading;return null;
 }
 function chartFacts(){
@@ -177,8 +217,7 @@ function chartFacts(){
 }
 function chartHTML(){
  return `<div class="chart">${rd.chart.map(o=>`<div><small>${o.label}</small>${o.unknown?'<strong>?</strong><small>모름</small>':[o.stem,o.branch].map(c=>`<strong>${c.hanja}<i> ${c.kor}</i></strong><small>${c.god}</small>`).join('')+(o.branch?'<small class="hiddenStem">'+o.branch.hidden.map(h=>h.hanja).join(' ')+'</small>':'')}</div>`).join('')}</div>
- <p class="subtle">천간과 지지 아래에 각각의 십성을, 맨 아래에 지장간을 적었습니다.</p>${chartFacts()}<p class="detailtext">${esc(C.sajuSummaryText(rd))}</p>
- <p class="detailtext">${esc((home()?C:G).strengthText(rd.decision))}</p><p class="detailtext">${esc(C.yongText(rd.decision))}</p>
+ <p class="subtle">윗글자는 천간, 아랫글자는 지지입니다. 작은 글자는 일간과의 관계를 나타내는 십성, 맨 아래는 지지 안의 지장간입니다.</p>${chartFacts()}
  ${rd.engine.warnings?.map(w=>warn(w.message||w)).join('')||''}`;
 }
 function yearsSelect(){
@@ -201,23 +240,26 @@ function elementGraphic(){
  const colors=['#367660','#a76435','#c09c4e','#82898e','#254664'];
  return `<section class="five"><div class="between"><h3>오행의 분포</h3><small class="subtle">기운의 비중</small></div>
  <div class="barstack" aria-hidden="true">${rd.forces.map((n,i)=>`<i style="--w:${n};--c:${colors[i]}"></i>`).join('')}</div>
- <div class="barlbl">${rd.forces.map((n,i)=>`<div><b>${A.EL_K[i]}</b><span>${n}%</span></div>`).join('')}</div></section>`;
+ <div class="barlbl">${rd.forces.map((n,i)=>`<div><b>${A.EL_K[i]}</b><span>${n.toFixed(1)}%</span></div>`).join('')}</div></section>`;
 }
 function saju(){
- const f=sample(),dm=C.DAY_MASTER[rd.dayStem],name=f.name?esc(f.name)+'님의':'나의';
- return `<div class="steps"><button data-act="start">입력</button>${chevron}<b>내 사주</b>${chevron}<span>${subject()} 풀이</span></div>
- <div class="subarea"><section class="simple paper">
+ const f=sample(),t=letters.story(rd);
+ const annual=`<div class="annualSelect"><label for="letterYear">풀이할 해</label><select class="ctl" id="letterYear">${opts(years.map(y=>[y,y+'년']),year)}</select></div><div id="newYear" aria-live="polite">${letters.yearStory(rd)}</div>`;
+ const deeper=fold('내 사주를 이렇게 읽었어요',`<p class="detailtext">${t.facts}</p>${elementGraphic()}<p class="detailtext">${t.weight}</p><p class="detailtext">${t.balance}</p>${chartHTML()}`);
+ return `<div class="subarea letterSpace"><section class="simple paper myReading">
  <div class="between"><p class="caption">${demo?'예시 · ':''}${esc(f.date)}${f.cal==='solar'?' 양력':(f.leap?' 음력 윤달':' 음력')} · ${f.unknown?'시간 모름':esc(f.time)}</p>${btn('수정','start')}</div>
- <div class="profile"><div><p class="introline">${name} 타고난 기운</p><h2>${dm.name.split('(')[0]}<span>${dm.name.split('(')[1].slice(0,-1)}</span></h2><p>${dm.image}</p></div><img src="${home()?ART.compass:ART.brush}" alt="호선생"></div>
- <p class="bodytext">${esc((home()?dm.text:G.DAY_TEXT[rd.dayStem]).split('. ').slice(0,2).join('. ').replace(/\.?$/,'.'))}</p>
- ${elementGraphic()}<p class="detailtext between"><b>필요한 기운</b><span>${C.el(rd.decision.primaryEl)} · ${C.el(rd.decision.secondaryEl)}</span></p>
- ${fold('사주 여덟 글자와 풀이 근거'.replace('여덟',rd.hourKnown?'여덟':'여섯'),chartHTML()+'<p class="detailtext">'+esc((home()?C:G).primaryText(rd.decision))+'</p>')}
- ${friendAction()}
- ${home()?fold(H.settings,conditionsHTML()):conditionsHTML()}
+ ${f.name?`<h2 class="toName">${esc(f.name)} 님께</h2>`:''}
+ ${yearPage?annual:''}
+ ${letters.render(rd,ART.brush,concern)}
+ ${deeper}
+ ${!yearPage?fold('내가 보낼 한 해 · '+year+'년',annual):''}
+ ${personalPage?'':`<div class="nextReading">${home()?fold(H.settings,conditionsHTML()):conditionsHTML()}
  <button class="mainbtn" id="nextBtn" data-act="result">${subject()} 풀이 보기 ${svg('arrow')}</button>
- ${shareReadingButton()}
- ${heatBlock()}${morningButton()}
- <p class="subtle" style="text-align:center">${home()?'지역과 예산은 결과에서 바꿀 수 있어요.':'종목은 결과에서 세 개까지 고를 수 있어요.'}</p>${home()?'':warn(G.SHORT_NOTE)}</section></div>`;
+ <p class="subtle">${home()?'지역과 예산은 결과에서 바꿀 수 있어요.':'종목은 결과에서 세 개까지 고를 수 있어요.'}</p>${home()?'':warn(G.SHORT_NOTE)}</div>`}
+ ${morningButton()}${friendAction()}${shareReadingButton()}
+ <p class="subtle">공유하면 일간과 오행을 담은 짧은 풀이만 보여요. 나의 고민과 생년월일시 원문은 보내지 않아요.</p>
+ ${!personalPage?fold('말맛을 바꿔서 한마디 더',heatBlock()):''}</section></div>
+ ${personalPage?'':`<button class="continueMemo" data-act="result">${subject()} 풀이로 이어보기 ${chevron}</button>`}`;
 }
 
 function jump(key,icon,caption,value){
@@ -237,11 +279,13 @@ function shareReadingButton(){
  return `<button type="button" data-act="shareReading" class="shareOutline readingLink">${svg('invite')}내 풀이 공유하기${chevron}</button>`;
 }
 function shareActions(){
- return `${friendAction()}${shareReadingButton()}<div class="actions" role="group" aria-label="카드와 친구 초대">
- <button type="button" data-act="share" class="savebar">${svg('share')}내 카드 보내기</button>
- <button type="button" data-act="copyLink" class="shareOutline">${svg('copy')}첫 화면 링크 복사</button>
- <button type="button" data-act="save" class="shareQuiet">${svg('save')}카드 저장</button>
- <button type="button" data-act="invite" class="shareQuiet">${svg('invite')}친구 초대하기${chevron}</button></div>`;
+ return `<button type="button" class="mainbtn" data-act="sendOptions">${svg('share')}내 풀이 보내기</button>${friendAction()}<button type="button" class="shareOutline" data-act="menu">다른 풀이 보기 ${chevron}</button>`;
+}
+function sharingOptions(){
+ showSheet('내 풀이 보내기',`<div class="sendChooser">${shareReadingButton()}
+ <button type="button" data-act="share" class="shareOutline">${svg('share')}이미지 카드 보내기</button>
+ <button type="button" data-act="save" class="shareOutline">${svg('save')}이미지 카드 저장</button>
+ <button type="button" data-act="invite" class="shareOutline">친구 초대하기 · 내 결과 제외</button></div>`);
 }
 function showGallery(){
  return `<button class="galleryLink" data-act="gallery"><span class="busts">${['nagne','jangin','seosaeng'].map(k=>mascot(k)).join('')}</span><span>아홉 기질 비교하기</span>${chevron}</button>`;
@@ -257,7 +301,7 @@ function summary(){
  return `<section class="paper result illustrated">
  <div class="print">${isHome?`<img src="${ART.home}" alt="산 아래 기와집 앞에 앉은 호선생">`:`<svg aria-hidden="true" class="printLand"><use href="#land"/></svg><i class="halo"></i>${mascot(data.key,'portraitHero')}`}<div class="printbox">
  <p class="little">${who} ${isHome?H.subject:'투자 기질'}</p><h2>${esc(title)}${isHome?'':`<span class="stamp" aria-hidden="true">${data.hanja}</span>`}</h2><p class="resultLine">${esc(line)}</p></div></div>
- <div class="pad">${body}${heatBlock()}${isHome?morningButton():''}${shareActions()}${isHome?btn('지역과 예산 변경','conditions'):showGallery()}</div>
+ <div class="pad">${body}${isHome?'':heatBlock()}${isHome?morningButton():''}${shareActions()}${isHome?btn('지역과 예산 변경','conditions'):showGallery()}</div>
  </section>`;
 
 }
@@ -273,9 +317,9 @@ function item(title,sub,value,content,open=false){
 }
 function sectors(){
  const list=moreSectors?rd.stock.sectors.all:rd.stock.sectors.top;
- return `<h2>기운이 맞는 업종</h2><p class="desc">26개 업종을 오행으로 풀었습니다. 업종을 누르면 점수가 나온 까닭을 볼 수 있습니다.</p>
+ return `<h2>기운이 맞는 업종</h2><p class="desc">${SEC.list.length}개 업종을 오행으로 풀었습니다. 업종을 누르면 점수가 나온 까닭을 볼 수 있습니다.</p>
  ${warn(G.SHORT_NOTE)}<div class="list">${list.map(x=>item(x.name,x.elements.map((n,i)=>n?A.EL_K[i]+' '+n:'').filter(Boolean).join(' · '),x.score,`<div class="thinbar" style="--w:${x.score}%"></div>${bullet(G.sectorReasons(x,rd))}`)).join('')}</div>
- <button class="link" data-act="all">${moreSectors?'다섯 업종만 보기':'업종 26개 모두 보기'} ${chevron}</button><p class="mininote">${esc(SEC.note)}</p>`;
+ <button class="link" data-act="all">${moreSectors?'다섯 업종만 보기':'업종 '+SEC.list.length+'개 모두 보기'} ${chevron}</button><p class="mininote">${esc(SEC.note)}</p>`;
 }
 function compareStocks(picked){
  if(picked.length<2)return '';
@@ -348,7 +392,7 @@ function search(){
  if(!raw){$('matches').innerHTML='';return}
  const found=GR_LOOKUP.find(STK.every,raw,picks);
 
- $('matches').innerHTML=found.length?found.map(z=>`<button data-pick="${esc(z.c)}"><strong>${esc(z.n)}</strong><small>${esc(z.m)} · ${esc(z.c)}</small></button>`).join(''):'<p>다른 이름이나 종목코드로 찾아보세요.</p>';
+ $('matches').innerHTML=found.length?found.map(z=>`<button data-pick="${esc(z.c)}"><strong>${esc(z.n)}</strong><small>${esc(z.m)} · ${esc(z.c)}</small></button>`).join(''):'<p>보통주 중심의 자료예요. ETF와 우선주 등은 제외될 수 있어요. 회사 이름이나 종목코드로 다시 찾아보세요.</p>';
 }
 function towns(){
  const mode=trade==='sale'?'매매':'전세';
@@ -377,7 +421,7 @@ function available(m){
 }
 function moveDates(m){
  const list=available(m);
- return `<p class="calheading">${H.days}</p><div class="dateList">${list.length?list.map((d,i)=>`<div><span><strong>${esc(C.dayLabel(d))}</strong><small>${esc(C.lunarLabel(d))}</small></span><button class="link" data-ics="${i}" aria-label="${esc(C.dayLabel(d))} 일정 파일 받기">${svg('save')}일정 파일</button></div>`).join(''):`<p class="subtle">${weekends?'이 절기에는 해당하는 주말이 없습니다. 다른 달을 누르거나 주말만 보기를 꺼 보세요.':'해당하는 날짜가 없습니다.'}</p>`}</div>
+ return `<p class="calheading">${H.days}</p><div class="dateList">${list.length?list.map((d,i)=>`<div><span><strong>${esc(d.y+'년 '+C.dayLabel(d))}</strong><small>${esc(C.lunarLabel(d))}</small></span><button class="link" data-ics="${i}" aria-label="${esc(d.y+'년 '+C.dayLabel(d))} 일정 파일 받기">${svg('save')}일정 파일</button></div>`).join(''):`<p class="subtle">${weekends?'이 절기에는 해당하는 주말이 없습니다. 다른 달을 누르거나 주말만 보기를 꺼 보세요.':'해당하는 날짜가 없습니다.'}</p>`}</div>
  ${list.length?'<p class="subtle">일정 파일을 열면 달력에 후보일을 추가할 수 있어요.</p>':''}`;
 }
 function saveDate(index){
@@ -404,10 +448,10 @@ function monthDetail(){
 function calendar(){
  const tm=view();
  if(currMonth==null)currMonth=tm.best[0]?.index??0;
- return `<h2>${year}년 ${home()?H.calendarTitle:'열두 달의 기운'}</h2><p class="desc">입춘부터 다음 입춘 전까지, 달을 눌러 풀이를 읽어 보세요.</p>
+ return `<h2>${year}년 ${home()?H.calendarTitle:'열두 달의 기운'}</h2><p class="desc">입춘부터 다음 입춘 전까지, 달을 눌러 풀이를 읽어 보세요. 같은 사주의 오행을 쓰므로 주식편과 ${H.subject}편에 같은 달이 보일 수 있어요.</p>
  ${warn(home()?H.dayNote:G.CAL_WARN)}
  ${home()?`<div class="weekendSwitch">${check('weekends','주말만 보기',weekends)}<small>${weekends?'각 달에 해당하는 주말 수를 표시합니다.':'절입 당일은 제외합니다.'}</small></div>`:''}
- <div class="monthgrid">${tm.months.map((m,i)=>`<button data-month="${i}" aria-pressed="${i===currMonth}" aria-label="${m.start.y}년 ${m.start.m}월, 기운 ${m.score}점">${m.start.m}월<small>${home()&&weekends?available(m).length+'일':m.start.y!==year?'이듬해':m.termName}</small><i style="--w:${m.score}%"></i></button>`).join('')}</div>
+ <div class="monthgrid">${tm.months.map((m,i)=>`<button data-month="${i}" aria-pressed="${i===currMonth}" aria-label="${m.start.y}년 ${m.start.m}월, 기운 ${m.score}점">${m.start.m}월<small>${home()&&weekends?available(m).length+'일':m.start.y!==year?m.start.y+'년':m.termName}</small><i style="--w:${m.score}%"></i></button>`).join('')}</div>
  <div class="caltext" aria-live="polite" id="caltext">${monthDetail()}</div>
  <div class="pickmonths"><div class="between"><span>${home()?H.bestMonth:G.MONTH_UP}</span>${months(tm.best)}</div>${home()?'':`<div class="between"><span>${G.MONTH_DOWN}</span>${months(tm.guard)}</div>`}</div>
  <p class="mininote">${esc(G.CAL_NOTE)}</p>${fold('한 해의 기운과 대운',`<p>${esc((home()?C:G).yearText(rd))}</p><p class="detailtext">${esc((home()?C:G).daeunText(rd))}</p>`)}`;
@@ -415,7 +459,7 @@ function calendar(){
 function result(){
  const list=tabs();if(!list.some(t=>t[0]===tab))tab='sum';
  const panel={sum:summary,type:typeContent,sector:sectors,stock:stocks,time:calendar,dir:direction,town:towns,house};
- return `<nav class="resultnav" aria-label="${subject()} 풀이">${list.map(([key,title])=>`<button type="button" data-tab="${key}" ${tab===key?'aria-current="page"':''}>${title}</button>`).join('')}</nav>`+
+ return `<nav class="resultnav ${launch.cloud?'hasHome':''}" aria-label="${subject()} 풀이">${launch.cloud?'<button type="button" class="navStamp" data-act="portal" aria-label="호선생 홈">虎</button>':''}${list.map(([key,title])=>`<button type="button" data-tab="${key}" ${tab===key?'aria-current="page"':''}>${title}</button>`).join('')}</nav>`+
  (tab==='sum'?summary():`<section class="paper simple result">${panel[tab]()}</section>`);
 }
 
@@ -459,8 +503,8 @@ function replySheet(){
 }
 function answerCard(r){
  if(!answer)return '';
- const a=club.reply(r,answer.which,answer.who);
- return `<aside class="replyLetter"><small>도착한 답장</small><h2>${a.title}</h2><p>${a.text}</p><button class="link" data-act="reply">나도 답장하기 ${chevron}</button></aside>`;
+ const a=club.reply(bond.match(incoming.profile,pairMine,answer.mode),answer.which,answer.who);
+ return `<aside class="replyLetter"><small>${bond.modes[answer.mode].name} 궁합에 도착한 답장</small><h2>${a.title}</h2><p>${a.text}</p></aside>`;
 }
 function heatBlock(){
  if(step==='letter')return club.flavor(incoming.profile,null,heat);
@@ -468,12 +512,22 @@ function heatBlock(){
 }
 // 아침 운세의 별도 입력은 요약만 창 안에 두고 기존 사주와 세션에는 쓰지 않는다.
 let morningProfile=null,allowMorningEdit=false,dayTimer=0;
+const dayStandalone=()=>standalone&&step==='morning';
+const dayScope=()=>dayStandalone()?app:sheet;
+function showDay(title,content){
+ if(!dayStandalone()){showSheet(title,content);return}
+ document.body.classList.add('meTheme');
+ app.innerHTML=`<header class="mast"><button class="brand" data-act="portal"><span class="stamp">虎</span>호선생</button><div class="years">${navTools()}</div></header>
+ <section class="dailyPaper paper"><h1 id="dayTitle" tabindex="-1">${title}</h1>${content}</section>
+ <footer class="foot"><button data-act="privacy">개인정보·이용 안내</button><button data-act="reset">입력 지우기</button></footer>`;
+ app.focus({preventScroll:true});window.scrollTo(0,0);
+}
 function displayMorning(profile,allowEdit){
  morningProfile=profile;
  allowMorningEdit=allowEdit;
- launch.count('daily_view',product);
- showSheet('오늘의 운세',launch.morning(profile,allowEdit));
- $('sheetHead').tabIndex=-1;$('sheetHead').focus({preventScroll:true});sheet.scrollTop=0;
+ if(!profile.example)launch.count('daily_view',product);
+ showDay('오늘의 운세',launch.morning(profile,allowEdit));
+ if(!dayStandalone()){$('sheetHead').tabIndex=-1;$('sheetHead').focus({preventScroll:true});sheet.scrollTop=0;}
  planDayChange();
 }
 function openMorning(){
@@ -482,33 +536,33 @@ function openMorning(){
 }
 function planDayChange(){
  clearTimeout(dayTimer);
- if(!sheet.open||!$('morningBody')||!morningProfile)return;
+ if((!sheet.open&&!dayStandalone())||!$('morningBody')||!morningProfile)return;
  const remaining=86400000-((Date.now()+32400000)%86400000);
  dayTimer=setTimeout(refreshDay,remaining+80);
 }
 function currentOffset(){
- return Number(sheet.querySelector('.dayTabs [aria-pressed="true"]')?.dataset.offset||0);
+ return Number(dayScope().querySelector('.dayTabs [aria-pressed="true"]')?.dataset.offset||0);
 }
 function refreshDay(){
- if(!sheet.open||!$('morningBody')||!morningProfile)return;
+ if((!sheet.open&&!dayStandalone())||!$('morningBody')||!morningProfile)return;
  const offset=currentOffset();
  const expected=launch.daily(morningProfile,Date.now()+offset*86400000);
- if(expected?.day!==sheet.querySelector('.dayReading')?.dataset.day){
+ if(expected?.day!==dayScope().querySelector('.dayReading')?.dataset.day){
    $('morningBody').innerHTML=launch.morningPage(morningProfile,offset);
  }
  planDayChange();
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDay()});
 sheet.addEventListener('close',()=>{
- if(sheet.open)return;
+ if(sheet.open||dayStandalone())return;
  clearTimeout(dayTimer);morningProfile=null;allowMorningEdit=false;
 });
 function morningForm(){
  if(!allowMorningEdit||!morningProfile)return;
  clearTimeout(dayTimer);
- showSheet('내 사주로 보는 운세',`<div class="dayForm">${birthForm(empty,true,true)}
+ showDay('내 사주로 보는 운세',`<div class="dayForm">${birthForm(empty,true,true)}
   <button class="link" type="button" data-act="backMorning">이전 운세로 돌아가기</button></div>`);
- sheet.querySelector('#date').focus({preventScroll:true});
+ dayScope().querySelector('#date').focus({preventScroll:true});
 }
 function morningButton(){
  return `<button class="dailyBtn" type="button" data-act="morning"><span>朝</span><div>오늘의 운세 보기<small>종합점수와 여섯 분야 · 행운의 방향과 숫자</small></div>${chevron}</button>`;
@@ -539,13 +593,13 @@ function friendAction(){
  return `<button type="button" class="bondJump" data-act="openBond"><span aria-hidden="true">♥</span> ${demo?'두 사람 궁합보기':'이 사주로 두 사람 궁합보기'} ${chevron}</button>`;
 }
 function sharedHeader(){
- const inBond=['first','pair','bond','manual'].includes(step);
+ const inBond=inPairContext();
  const back=step==='pair'?(incoming.local?'first':'letter'):step==='bond'&&!incoming.remote?'pair':'';
  const caption=back==='pair'?'생일 입력으로':back==='first'?'첫 사람으로':'받은 풀이로';
  return `<header class="mast headerline"><div class="row">
  ${back?`<button type="button" class="square" aria-label="${caption} 돌아가기" data-act="${back}">${svg('back')}</button>`:''}
- <button type="button" class="brand" data-act="${inBond?'newPair':'leavePair'}"><span class="stamp">${inBond?'緣':home()?'宅':'株'}</span>${inBond?'인연잡이':brand()}</button></div>
- <button type="button" class="switch" data-act="leavePair">${svg('home')}${inBond?brand():'첫 화면'}</button></header>`;
+ <button type="button" class="brand" data-act="${inBond?'newPair':'leavePair'}"><span class="stamp">${inBond?'緣':'虎'}</span>${inBond?'인연잡이':brand()}</button></div>
+ <div class="years">${navTools()}</div></header>`;
 }
 function choices(){
  return `<div role="group" class="bondChoices" aria-label="궁합 종류">${bond.modes.map((m,i)=>`<button type="button" data-relation="${i}" aria-pressed="${i===bondMode}">${m.name}</button>`).join('')}</div>`;
@@ -556,7 +610,7 @@ function firstPage(){
   <div><p class="little">호선생의 궁합풀이</p><h1>우리가<br>만나면?</h1>
   <button type="button" data-act="bondDemo">예시 보기 ${chevron}</button></div>
  </section>
-  <button class="circleJump" data-act="openGroup"><img src="${ART.circle}" alt=""><span><small>3~10명 함께</small>우리 단톡방 궁합</span>${chevron}</button>
+  ${launch.groupEnabled?`  <button class="circleJump" data-act="openGroup"><img src="${ART.circle}" alt=""><span><small>3~10명 함께</small>우리 단톡방 궁합</span>${chevron}</button>`:''}
  <div class="bondChoose">${choices()}</div>
  ${birthForm(firstDraft,true)}`;
 }
@@ -569,7 +623,7 @@ function sharedLanding(){
  <h1>${d.name}<span>${d.hanja}</span></h1><p>${d.image}</p></div>${portrait}</div>
  <div class="subarea"><section class="paper simple letterCard">
  ${d.title?`<div class="letterTopic"><small>${home()?'어울리는 '+H.subject:'투자 기질'}</small><h2>${d.title}</h2></div><p class="letterLine">${d.line}</p>`:''}
- <p class="bodytext">${esc(d.text)}</p>
+ ${!p.kind?`<h2>${letters.summary(p).hook}</h2><p class="bodytext">${letters.summary(p).scene}</p><p class="bodytext">${letters.summary(p).gift}</p>`:`<p class="bodytext">${esc(d.text)}</p>`}
  <dl class="letterFacts"><div><dt>가장 강한 기운</dt><dd>${d.top}</dd></div><div><dt>필요한 기운</dt><dd>${d.need}</dd></div></dl>
  <p class="subtle">공유받은 사주 요약으로 풀이했어요. 생년월일시 원문은 링크에 없어요.</p>
  ${d.detail?`<p class="guestNote">${esc(d.detail)}</p>`:''}
@@ -580,10 +634,11 @@ function sharedLanding(){
 }
 function sharedForm(){
  const p=incoming.profile,d=duo.describe(p,incoming.topic);
- return `<div class="pairIntro dark"><p class="little">두 사람의 궁합</p><h1>${incoming.local?'이제 상대의 생일을 알려주세요':'내 생일과 시간만 알려주세요'}</h1>
+ return `<div class="pairIntro dark"><p class="little">${p.ask?bond.modes[p.mode||0].name+' 궁합 초대장':'두 사람의 궁합'}</p><h1>${incoming.local?'이제 상대의 생일을 알려주세요':'내 생일과 시간만 알려주세요'}</h1>
  <button type="button" class="knownFriend" data-act="${incoming.local?'first':'letter'}">
  <span class="stamp">${d.hanja[0]}</span><span class="f1">${p.example?'가상 예시':incoming.local?'나':'보낸 분'} · ${d.name}<small>${d.image}</small></span>
  <span class="autoBadge">${svg('check')}입력 완료</span>${chevron}</button>
+ <p class="guestSafety">받은 링크의 사주 요약을 불러왔어요. 보낸 분은 대화방에서 확인해 주세요.</p>
  ${choices()}</div>
  ${birthForm(pairDraft,true)}`;
 }
@@ -607,10 +662,8 @@ function pairResult(){
    <p class="axisReason">${c.reason}</p>
    <p class="axisTip">${c.advice}</p></div></details>`;
  const about=(f,o)=>`<p class="bodytext"><b>${o.alias} · ${o.sign}</b><br>가장 강한 기운은 ${duo.describe(f,product).top}, 필요한 기운은 ${duo.describe(f,product).need}입니다.</p>`;
- const shareButton=`<button type="button" data-act="shareBond" class="mainbtn">${svg('share')}궁합 결과 공유하기</button>`;
  const edit=shared?`<button class="shareOutline meToo" data-act="newPair">우리도 궁합보기</button>`:
    `<div class="between">${btn(incoming.local?'내 생일 수정':'받은 풀이 보기',incoming.local?'first':'letter')}${btn(incoming.local?'상대 생일 수정':'내 정보 수정','pair')}</div>`;
- const replyButton=`<button type="button" data-act="reply" class="shareOutline replyBtn">${svg('invite')}궁합 결과에 답장하기</button>`;
  return `<div class="pairHero dark">
    <img class="couple" src="${ART.bond}" alt="달빛 아래 두 호랑이가 앞발을 맞대는 그림">
    <div class="pairLead"><p class="little">${example?'가상 예시 · ':shared?'공유받은 궁합 · ':''}${r.mode.name} 궁합</p>
@@ -623,6 +676,8 @@ function pairResult(){
      <div><p>둘이 가장 잘 맞는 곳</p><h2>${r.cards[r.high].name} · ${r.cards[r.high].score}점</h2>
      <button type="button" data-act="pairReplay" class="link rReplay">궁합 연출 다시 보기 ${chevron}</button></div></div>
    ${choices()}
+   <nav class="pairTabs" aria-label="궁합 결과">${['우리 이야기','다섯 분야','대화법','풀이 근거'].map((label,i)=>`<button data-area="${i}" aria-pressed="${!i}">${label}</button>`).join('')}</nav>
+   <div data-story="0">
    <div class="pairNames">${tag(r.p,0)}${tag(r.q,1)}</div>
    <p class="taleQuote">${r.scene}</p>
    <p class="bodytext">${r.story.body}</p>
@@ -630,29 +685,31 @@ function pairResult(){
    ${incoming.local&&(!p.known||!me.known)?`<p class="subtle">${!p.known&&!me.known?'두 사람 모두':!p.known?r.p.alias+' 쪽은':r.q.alias+' 쪽은'} 태어난 시간을 제외하고 풀이했어요.</p>`:''}
    ${!incoming.local&&!shared&&!me.known?'<p class="subtle">내 사주는 태어난 시간을 제외하고 풀이했어요.</p>':''}
    <p class="subtle">전통 명리를 바탕으로 만든 재미로 보는 점수예요.</p>
-   ${shareButton}${replyButton}${example?'<button type="button" class="shareOutline meToo" data-act="newPair">내 정보로 궁합보기</button>':edit}</section>
-   ${manualButton()}
-   <section class="paper simple bondAreas">
+   </div>
+   <div data-story="1" class="bondAreas" hidden>
     <p class="bondKicker">다섯 가지 궁합</p><h2>누가 누구에게 힘이 될까?</h2>
     <p class="subtle">항목을 눌러 두 사람의 역할을 살펴보세요.</p>
     ${r.cards.map(axis).join('')}
-   </section>
-   <section class="paper simple pairStory bondTale">
+   </div>
+   <div data-story="2" class="bondTale" hidden>
     <p class="bondKicker">${r.mode.name} · 호선생의 한마디</p><h2>${r.mode.title}</h2>
     <div class="pairWay"><h3>서로 끌리는 이유</h3><p>${r.story.pair||r.story.rule} ${r.main.direction==='서로 주고받아요'?'가장 중요한 '+r.main.name+'에서 두 사람이 주고받는 힘이 비슷해요.':r.main.direction.split(' → ')[0]+' 쪽에서 먼저 손을 내밀면 '+r.main.name+'에서 호흡을 맞추기 쉬워요.'}</p></div>
     <div class="pairWay"><h3>엇갈리기 쉬운 순간</h3><p>${r.mode.risk}</p></div>
     <div class="pairWay"><h3>${r.mode.prompt}</h3><p>${r.mode.plan}</p></div>
-    <div class="pairQuestion"><span>${svg('invite')}둘이 나눌 질문</span><strong>${r.mode.ask}</strong><p>${r.story.question}</p></div>
+    <div class="pairQuestion"><span>${svg('invite')}둘이 나눌 질문</span><strong>${r.mode.ask}</strong><p>${r.story.question}</p></div></div>
+   <div data-story="3" hidden>
     ${fold('일간과 십성으로 본 두 사람',about(p,r.p)+about(me,r.q)+`<p class="bodytext">${r.hap?'천간합 · ':''}${r.story.relation} · ${r.story.rule} ${r.story.pair}</p><p class="subtle">태어난 날의 천간인 일간을 기준으로, 상대의 일간이 내게 어떤 역할을 하는지 십성으로 풀이했어요.</p>`+talk(r.p,0)+talk(r.q,1))}
     ${fold((bondMode<2?'배우자궁':'생활 리듬')+' · '+r.branch.tags.join(' · '),`<p class="bodytext">${r.detail?'두 일지 '+A.BR_H[p.branch]+' · '+A.BR_H[me.branch]+'를 살폈어요. ':''}${r.branch.note}</p><p class="subtle">태어난 날의 지지인 일지에서 육합·충·형·파·해를 함께 살펴요. 서로 다른 두 일지가 같은 삼합 묶음에 있고 나머지 한 글자가 어느 한쪽 명식에 있을 때만 삼합으로 봐요.</p>`)}
     ${fold('점수를 정하는 방법',`<p class="bodytext">일간의 관계, 일지의 합과 충돌, 상대가 필요로 하는 오행에 나의 강한 기운이 얼마나 맞는지 비교합니다. 각 분야에 해당하는 십성의 기운도 양쪽에서 살핍니다. 화살표는 더 힘을 보태는 쪽에서 받는 쪽을 가리킵니다.</p>
       <p class="bodytext">${r.mode.name} 점수는 ${r.cards.map((c,i)=>c.name+' '+r.mode.weights[i]+'%').join(', ')}의 비중으로 합산해 반올림합니다.</p><p class="subtle">인연잡이에서 정한 오락용 기준입니다. 실제 관계의 성공 확률이나 재정 전망을 뜻하지 않습니다.</p>`)}
-    ${replyButton}${shareButton}
-    <button type="button" class="shareOutline meToo" data-act="newPair">새로운 궁합 보기</button>
-    <button type="button" class="shareOutline meToo" data-act="openGroup">친구들과 단톡방 궁합 보기</button>
-    ${!incoming.local&&!shared?`<button type="button" class="link myAfter" data-act="myReading">내 사주도 풀어보기 ${chevron}</button>`:''}
+   </div><button type="button" class="mainbtn" data-act="pairOptions">${svg('share')}상대에게 결과 보내기</button>
+   ${manualButton()}
+   ${example?'<button type="button" class="shareOutline meToo" data-act="newPair">내 정보로 궁합보기</button>':edit}
+   ${launch.groupEnabled?'<button type="button" class="shareOutline meToo" data-act="openGroup">친구들과 단톡방 궁합 보기</button>':''}
+   ${!incoming.local&&!shared?`<button type="button" class="link myAfter" data-act="myReading">내 사주도 풀어보기 ${chevron}</button>`:''}
    </section></div>`;
 }
+function inPairContext(){return ['first','pair','bond','manual'].includes(step)||step==='letter'&&!!incoming?.profile.ask||step==='broken'&&location.pathname==='/love/'}
 function viewPair(next,record=true){
  product=incoming?.topic||product;
  step=next==='first'?'first':!incoming?'broken':next==='bond'&&!pairMine?'pair':next;
@@ -660,15 +717,15 @@ function viewPair(next,record=true){
    const path='#'+product+(incoming?.remote?'/bond/'+incoming.token:incoming?.local||step==='first'?'/bond':'/with/'+incoming.token);
    history.pushState({product,step,entry:sessionEntry},'',invite.address(product,path));
  }
- const isBond=['first','pair','bond','manual'].includes(step);
+ const isBond=inPairContext();
  invite.syncMeta(product);app.dataset.product=product;app.classList.toggle('inBond',isBond);
  document.body.classList.toggle('bondTheme',isBond);
- document.title =step==='manual'?'우리 둘의 사용설명서 · 인연잡이':isBond?'인연잡이 · 두 사람의 궁합':brand()+' · '+(step==='letter'?'친구가 보낸 사주 풀이':'공유 링크 확인');
+ document.title =step==='manual'?'우리 둘의 사용설명서 · 인연잡이':incoming?.profile.ask&&['letter','pair'].includes(step)?bond.modes[bondMode].name+' 궁합 초대장 · 인연잡이':isBond?'인연잡이 · 두 사람의 궁합':brand()+' · '+(step==='letter'?'친구가 보낸 사주 풀이':'공유 링크 확인');
  const body=step==='manual'?HS_GUIDE.render(incoming.profile,pairMine,bondMode,ART.manual,launch.interest('guide'),!!incoming.local):step==='letter'?sharedLanding():step==='first'?firstPage():step==='pair'?sharedForm():step==='bond'?pairResult():
-  `<div class="subarea"><section class="paper simple badLetter"><h2>풀이 링크를 확인해 주세요</h2><p class="bodytext">공유 주소가 잘렸거나 올바르지 않아요. 보낸 분에게 새 링크를 부탁해 주세요.</p><button class="mainbtn" data-act="leavePair">내 사주 보러 가기</button></section></div>`;
+  `<div class="subarea"><section class="paper simple badLetter"><h2>풀이 링크를 확인해 주세요</h2><p class="bodytext">공유 주소가 잘렸거나 올바르지 않아요. 보낸 분에게 새 링크를 부탁해 주세요.</p><button class="mainbtn" data-act="myReading">내 사주 보러 가기</button></section></div>`;
  const view=step==='letter'?'invite_read':step==='first'?'pair_open':step==='bond'&&incoming.remote?(answer?'answer_read':'result_read'):'';
  if(view)launch.count(view,product);
- app.innerHTML=sharedHeader()+body+(step==='manual'?'':launch.panel(view,product))+`<footer class="foot"><p>${step==='letter'?(home()?H.cardNote:esc(G.SHORT_NOTE)):'두 사람의 기운을 비교해 보는 오락용 풀이입니다.'}</p>
+ document.body.classList.remove('meTheme');app.innerHTML=sharedHeader()+body+(step==='manual'?'':launch.panel(view,product))+`<footer class="foot"><p>${step==='letter'&&!incoming.profile.kind?'호선생이 보내는 오락용 명리 해석입니다.':step==='letter'?(home()?H.cardNote:esc(G.SHORT_NOTE)):'두 사람의 기운을 비교해 보는 오락용 풀이입니다.'}</p>
  ${launch.cloud?'<button type="button" data-act="portal">모든 풀이</button>':''}
  <button type="button" data-act="privacy">개인정보·이용 안내</button>
  ${isBond||pairDraft.date?'<button type="button" data-act="reset">입력 지우기</button>':''}</footer>`;
@@ -682,7 +739,7 @@ function openLetter(topic,token,state){
    forgetPair();bondMode=profile?.mode||0;
  }
  if(profile){incoming={topic,token,profile};heat=single?.heat||0}
- viewPair(state?.step==='manual'&&pairMine?'manual':['pair','bond'].includes(state?.step)?state.step:'letter',false);
+ viewPair(state?.step==='manual'&&pairMine?'manual':['pair','bond'].includes(state?.step)?state.step:profile?.ask&&state?.step!=='letter'?'pair':'letter',false);
 }
 function startPair(prefill){
  if(prefill)read();
@@ -704,12 +761,12 @@ function openBond(topic,code,state){
  const result=club.readEnvelope(code,topic);
  if(result){
    incoming={remote:true,topic,token:code,profile:result.a};pairMine=result.b;bondMode=result.mode;
-   heat=result.heat;answer=result.which?{which:result.which,who:result.who}:null;
+   heat=result.heat;answer=result.which?{which:result.which,who:result.who,mode:result.mode}:null;
  }
  viewPair(result?(state?.step==='manual'?'manual':'bond'):'broken',false);
 }
 function showOwn(){
- if(standalone){location.assign('/'+product+'/');return}
+ if(launch.cloud){location.assign('/me/');return}
  read();
  if(pairDraft.date)form={...pairDraft,name:'',sex:''};
  stage('start');
@@ -717,8 +774,7 @@ function showOwn(){
 function submitPair(onlyInvite=false){
  const problem=recalc(true);
  if(problem){
-   $('error').textContent=problem[1];$('error').hidden=false;
-   $(problem[0]).focus();return;
+   showIssue(problem);return;
  }
  if(step==='first'){
    if(onlyInvite)showInvitation(false,'ask');
@@ -730,6 +786,7 @@ function submitPair(onlyInvite=false){
  }
 }
 function pairExample(record=true,guide=false){
+ if($('rememberMine'))$('rememberMine').checked=false;
  const kind=bondMode;
  forgetPair();bondMode=kind;
  firstDraft={...empty,date:'1990.05.15',time:'14:30'};
@@ -744,12 +801,8 @@ function changeRelation(i){
  bondMode=i;
  if(step==='bond'){
    const focus=document.activeElement?.dataset.relation;
-   answer=null;
    const position=window.scrollY;
-   if(incoming.remote){
-     incoming.token=club.envelope(pairToken(),heat);
-     history.replaceState(history.state,'',invite.address(product,'#'+product+'/bond/'+incoming.token));
-   }
+   // 받은 답장의 문장과 원래 링크는 유지하고, 새로 공유할 때만 선택한 관계를 반영한다.
    viewPair('bond',false);
    if(focus!=null)app.querySelector('[data-relation="'+i+'"]').focus({preventScroll:true});
    window.scrollTo(0,position);
@@ -759,32 +812,31 @@ function changeRelation(i){
 }
 
 function shortcuts(){
- if(standalone){
-   $('shortcuts').innerHTML='<button data-act="portal">호선생의 모든 풀이</button><button data-act="openBond">두 사람 궁합</button><button data-act="openGroup">단톡방 궁합</button>';
-   return;
- }
- const row=(which,title,n)=>`<button data-product="${which}" ${!sharedStep()&&product===which?'aria-current="page"':''}><small>0${n}</small><span class="f1">${title}</span>${chevron}</button>`;
- $('shortcuts').innerHTML=(launch.cloud?'<button data-act="portal"><small>虎</small><span class="f1">호선생의 모든 풀이</span>'+chevron+'</button>':'')+row('stock','그루잡이 · 주식 풀이',1)+row('home',H.name+' · '+H.subject+' 풀이',2)+`<button data-act="openBond" ${app.classList.contains('inBond')?'aria-current="page"':''}><small>03</small><span class="f1">인연잡이 · 두 사람 궁합</span>${chevron}</button><button data-act="openGroup"><small>04</small><span class="f1">단톡방 궁합 · 3~10명</span>${chevron}</button><button data-act="gallery"><small>05</small><span class="f1">아홉 가지 투자 기질</span>${chevron}</button>`;
+ $('shortcuts').innerHTML=menuLinks();
+ const intro=document.querySelector('.guide p:not(.guide-label)');
+ if(intro)intro.textContent=({first:'두 사람의 기운이 서로 어떻게 어울리는지 살펴보세요.',pair:'두 사람의 기운을 모아 궁합을 풀어 봅니다.',manual:'대화부터 생활까지, 두 사람이 만드는 열 가지 약속.',bond:'마음이 맞는 순간과 서로 힘을 보태는 방법을 읽어보세요.',morning:'여섯 가지 운세와 하루를 여는 작은 실천을 살펴보세요.',letter:'소중한 사람이 보낸 사주 편지입니다.'})[step]||(personalPage?yearPage?'입춘부터 이듬해 입춘까지 한 해의 주제를 찾아보세요.':'태어난 날의 기운으로 당신에게 보내는 편지입니다.':home()?H.hero.replace(/<br>/g,' '):'나의 투자 기질과 종목 궁합을 살펴보세요.');
 }
 function render(scroll=true){
  document.body.classList.remove('bondTheme');app.classList.remove('inBond');
+ document.body.classList.toggle('meTheme',personalPage);
  invite.syncMeta(product);
- app.dataset.product=product;document.title=brand()+' · 호선생의 사주풀이';
+ app.dataset.product=product;document.title=(step==='saju'&&!personalPage?'내 사주 · ':step==='result'?(tabs().find(x=>x[0]===tab)?.[1]||'결과')+' · ':'')+brand()+' · 호선생의 사주풀이';
  app.innerHTML=header()+(demo?'<div class="exampleFlag"><span>가상 예시</span><button data-act="start">내 정보로 보기</button></div>':'')+(step==='start'?entry():step==='saju'?saju():result())+launch.panel(step==='saju'&&!demo?'saju':'',product)+foot();
  shortcuts();keep();
  if(scroll){app.focus({preventScroll:true});window.scrollTo(0,0)}
 }
 function stage(next,section='sum',record=true){
- if(standalone){location.assign('/');return}
+ if(standalone&&!personalPage){location.assign('/');return}
+ if(personalPage)product='stock';
+ if(personalPage&&next==='result')next='saju';
  const was=step;
  if(was==='group')room.clear();
- if(next==='start')heat=0;
+ if(next==='start'){heat=0;concern=null}
  if(next!=='start'){
   const err=recalc();
   if(err){
     if($('birth')){
-      $('error').textContent=err[1];$('error').hidden=false;
-      (err[0]==='sex'?document.querySelector('[name=sex]'):$(err[0])).focus();
+      showIssue(err);
     }else{setDemo(false);step='start';render();toast(err[1])}
     return;
   }
@@ -802,7 +854,7 @@ function stage(next,section='sum',record=true){
 function useExample(dest){
  if(step==='start')read();
  setDemo(true);product=dest;
- stage('result');
+ stage(personalPage?'saju':'result');
 
 }
 function toast(message){
@@ -815,6 +867,7 @@ function showSheet(title,content){
  sheet.scrollTop=0;
 }
 function methodSheet(){
+ if(personalPage){showSheet('풀이 기준과 유의사항','<div class="rich"><p>한국 출생 시각과 절기, 일간, 지장간이 포함된 오행의 비중을 참고해 쓴 편지입니다. 같은 자료에는 같은 풀이가 나옵니다.</p><p>시간을 모르면 시주를 제외해요. 가까운 절기와 보정 시각은 풀이 근거에서 확인하세요.</p><p>삶의 결정은 현재의 사정과 자신의 판단을 먼저 살펴보세요.</p></div>');return}
  const source=home()?C:G,methods=home()?C.METHOD:G.method(STK);
  showSheet('풀이 기준과 유의사항',`<div class="rich">${source.NOTICE.map(t=>`<p>${esc(t)}</p>`).join('')}</div>
  ${methods.map(([k,v])=>fold(k,`<p>${esc(v)}</p>`)).join('')}
@@ -925,9 +978,9 @@ function showInvitation(withResult=false,action='',extra=''){
  const notice=group?(token.startsWith('live1.')?'주소를 가진 사람은 최대 24시간 동안 방에 참여하고 별칭과 결과를 볼 수 있어요.':'주소를 가진 사람은 멤버의 별칭과 사주 요약을 볼 수 있어요. 최신 링크를 보내 주세요.'):reply?'주소를 가진 누구나 두 사람의 사주 요약, 궁합과 답장을 볼 수 있어요.':pair?'링크를 가진 누구나 두 사람의 일주·오행 요약과 궁합을 볼 수 있어요. 상대에게 먼저 공유해도 되는지 물어보세요.':'링크를 가진 누구나 내 일주와 오행'+(person?.kind?home()?', '+H.subject+' 풀이':', 투자 기질':'')+'을 볼 수 있어요.';
  showSheet(heading,`<div class="shareBody inviteBody">
    <div class="shareScroll">
-     <div class="invitePaper ${token?'resultInvite':''} ${extended||pair||ask?'bondInvite':''}">
-       <div><span>${extended||pair||ask?'인연잡이':t.name} · 호선생의 사주풀이</span><strong>${esc(token?msg.title:t.question)}</strong></div>
-       <img src="${group?ART.circle:extended||pair||ask?ART.bond:home()?ART.compass:ART.brush}" alt="">
+     <div class="invitePaper ${token?'resultInvite':''} ${group||reply||pair||ask?'bondInvite':''}">
+       <div><span>${group||reply||pair||ask?'인연잡이':person&&!person.kind?'내 사주':t.name} · 호선생의 사주풀이</span><strong>${esc(token?msg.title:t.question)}</strong></div>
+       <img src="${group?ART.circle:group||reply||pair||ask?ART.bond:person&&!person.kind?ART.brush:home()?ART.compass:ART.brush}" alt="">
      </div>
      ${token?`<p class="shareHint">${notice}<br>이름과 생년월일시 원문은 보내지 않아요. 받은 분이 요약으로 생일을 추정하거나 링크를 다시 보낼 수 있어요. 상대의 동의를 먼저 받아 주세요.</p>
        <a class="previewReading" href="${href}" target="_blank" rel="noopener noreferrer">받는 화면 미리보기 ${chevron}</a>`:
@@ -1014,14 +1067,14 @@ async function shareCard(){
 let cardRequest=0;
 // 사주와 주식의 연출은 계산 완료 뒤에만 시작한다. 뒤로 가기·조건 변경에서는 다시 재생하지 않는다.
 let scanTimer=null;
-function ritual(phase){
+function ritual(phase,replay=false){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!rd)return;
  endRitual();
  const scan=$('scan');
  if(phase==='saju'||!home()){
    const stock=phase==='result';
    window.HS_RITUAL?.play(scan,stock?'stock':'saju',{
-     reading:rd,stocks:STK.every,sectorCount:SEC.list.length,
+     reading:rd,replay,stocks:STK?.every||[],sectorCount:SEC?.list.length||0,
      type:stock?type():null,index:stock?roster.indexOf(rd.stock.type.key):-1,image:artImage
    });
    return;
@@ -1046,10 +1099,29 @@ function endRitual(){
  if(scan.open)scan.close();
  scan.replaceChildren();
 }
+function clearIssue(){
+ if(!$('error'))return;
+ $('error').textContent='';$('error').hidden=true;
+ $('birth')?.querySelectorAll('[aria-invalid]').forEach(field=>field.removeAttribute('aria-invalid'));
+}
+function showIssue([field,msg]){
+ clearIssue();
+ const item=field==='sex'?document.querySelector('[name=sex]'):$(field);
+ $('error').hidden=false;$('error').textContent=msg;
+ if(item){item.setAttribute('aria-invalid','true');item.setAttribute('aria-describedby','error');item.focus()}
+}
+function dateChoices(digits){
+ const box=$('century');if(!box)return;
+ box.innerHTML='';
+ if(digits.length!==6)return;
+ const choices=['19','20'].map(z=>z+digits).filter(d=>+d.slice(0,4)<=baseYear&&+d.slice(4,6)>0&&+d.slice(4,6)<=12&&+d.slice(6)>0&&+d.slice(6)<=31);
+ if(choices.length)box.innerHTML='6자리라면 태어난 해를 확인해 주세요.'+choices.map(d=>`<button data-full="${d}" type="button">${d.slice(0,4)}.${d.slice(4,6)}.${d.slice(6)}</button>`).join('');
+}
 function formatValue(input,mode){
  const split=mode==='date',src=input.value,head=src.slice(0,input.selectionStart).replace(/\D/g,'').length;
  const digits=src.replace(/\D/g,'').slice(0,split?8:4);
- const shaped=split?[digits.slice(0,4),digits.slice(4,6),digits.slice(6)].filter(Boolean).join('.'):[digits.slice(0,2),digits.slice(2)].filter(Boolean).join(':');
+ if(split)dateChoices(digits);
+ const shaped=split&&digits.length===6&&$('century')?.childElementCount?digits:split?[digits.slice(0,4),digits.slice(4,6),digits.slice(6)].filter(Boolean).join('.'):[digits.slice(0,2),digits.slice(2)].filter(Boolean).join(':');
  if(src!==shaped){
   input.value=shaped;
   const newCursor=head+(split?Number(head>4)+Number(head>6):Number(head>2));
@@ -1059,15 +1131,16 @@ function formatValue(input,mode){
 document.addEventListener('submit',ev=>{
  if(ev.target.id!=='birth')return;
  ev.preventDefault();
+ if($('century')?.childElementCount){$('century').firstElementChild.focus();return}
  const dailyInput=read();
  if(dailyInput){
    const issue=recalc(true,dailyInput);
-   if(issue){$('error').textContent=issue[1];$('error').hidden=false;$(issue[0]).focus();return}
+   if(issue){showIssue(issue);return}
    if(!morningProfile.example)launch.count('daily',product);displayMorning(morningProfile,true);return;
  }
  if(step==='group'){
    const problem=recalc(true);
-   if(problem){$('error').textContent=problem[1];$('error').hidden=false;$(problem[0]).focus();return}
+   if(problem){showIssue(problem);return}
    room.submit(groupEntry);return;
  }
  if(step==='pair'||step==='first'){submitPair();return}
@@ -1076,13 +1149,20 @@ document.addEventListener('submit',ev=>{
 document.addEventListener('input',ev=>{
  const t=ev.target;
  if(t.id==='date'||t.id==='time')formatValue(t,t.id);
+ if(t.id==='date'&&t.value.length===10&&t.selectionStart===10&&!$('unknown').checked&&!ev.inputType?.startsWith('delete'))$('time').focus();
  if(t.id==='find')search();
- if($('error'))$('error').hidden=true;
+ if(t.closest('#birth'))clearIssue();
 });
 document.addEventListener('change',ev=>{
  const t=ev.target;
+ if(t.id==='letterYear'){
+   const before=year;year=+t.value;
+   if(recalc()){year=before;t.value=year;return}
+   $('newYear').innerHTML=letters.yearStory(rd);
+   const label=t.closest('details')?.querySelector('summary');if(label)label.firstChild.textContent='내가 보낼 한 해 · '+year+'년';
+   if($('year'))$('year').value=year;keep();
+ }
  if(t.id==='hsOpt')launch.toggle(t.checked,product);
- if(t.id==='bookChapter'&&t.value!==''){const target=$('leaf'+t.value);target?.focus({preventScroll:true});target?.scrollIntoView({block:'start'});t.value=''}
  if(t.id==='pairFilter')app.querySelectorAll('[data-duet]').forEach(e=>e.hidden=!!t.value&&!e.dataset.duet.split(' ').includes(t.value));
  if(t.id==='replyBy'||t.id==='replyKind')replyPreview();
  if(t.name==='cal'){$('leapWrap').hidden=t.value!=='lunar';if(t.value!=='lunar')$('leap').checked=false}
@@ -1116,6 +1196,23 @@ document.addEventListener('click',ev=>{
  if(!b)return;
  $('toast').hidden=true;
  const d=b.dataset,key=d.act;
+ if(d.path){location.assign('/'+d.path+'/');return}
+ if(d.full){$('date').value=d.full;formatValue($('date'),'date');clearIssue();if(!$('unknown').checked)$('time').focus();else $('startBtn').focus();return}
+ if(d.leaf!=null){
+   const target=$('leaf'+d.leaf);
+   target?.focus({preventScroll:true});target?.scrollIntoView({block:'start'});return;
+ }
+ if(d.concern!=null){
+   concern=Number(d.concern);
+   app.querySelectorAll('[data-concern]').forEach(item=>item.setAttribute('aria-pressed',String(item===b)));
+   $('myNote').innerHTML=letters.letter(rd,concern);
+   if($('myNote').getBoundingClientRect().bottom>innerHeight) b.closest('section').scrollIntoView({block:'start'});
+   return;
+ }
+ if(d.area!=null){
+   app.querySelectorAll('[data-area]').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
+   app.querySelectorAll('[data-story]').forEach(el=>el.hidden=el.dataset.story!==d.area);return;
+ }
  if(d.room){room.act(d.room);return}
  if(d.heat!==undefined){
   heat=+d.heat;b.closest('.taste').outerHTML=heatBlock();
@@ -1124,9 +1221,10 @@ document.addEventListener('click',ev=>{
  if(d.relation!==undefined){changeRelation(+d.relation);return}
  if(d.persona){gallery(d.persona);return}
  if(d.product){
+   if(sheet.open)closeSheet();
    if(sharedStep()){forgetPair();product=d.product;stage('start');return}
    if(product===d.product){if(step==='result')stage('result');else window.scrollTo(0,0)}
-   else document.querySelector('.switch').click();
+   else {if(step==='start')read();if(step==='saju')saveConditions();product=d.product;currMonth=null;stage(step)}
    return;
  }
  if(d.tab){stage('result',d.tab);return}
@@ -1156,6 +1254,15 @@ document.addEventListener('click',ev=>{
   $('caltext').innerHTML=monthDetail();return;
  }
  switch(key){
+   case 'menu':showSheet('전체 메뉴','<div class="allLinks">'+menuLinks()+'</div>');break;
+   case 'sendOptions':sharingOptions();break;
+   case 'pairOptions':showSheet('상대에게 결과 보내기',`<div class="sendChooser">
+     <button class="mainbtn" data-act="shareBond">${svg('share')}궁합 결과 공유하기</button>
+     <button class="shareOutline" data-act="reply">${svg('invite')}궁합 결과에 답장하기</button>
+     <p class="subtle">받는 분과 먼저 상의해 주세요. 공유할 링크의 내용은 보내기 전에 확인할 수 있어요.</p></div>`);break;
+   case 'askFromSecond':read();showInvitation(false,'ask');break;
+   case 'reuse':reuseDate();break;
+   case 'dailyDemo':displayMorning(morningProfile,true);break;
    case 'portal':if(launch.cloud)location.assign('/');break;
    case 'privacy':showSheet('개인정보·이용 안내',launch.info());break;
    case 'morning':openMorning();break;
@@ -1163,17 +1270,17 @@ document.addEventListener('click',ev=>{
    case 'backMorning':displayMorning(morningProfile,true);break;
    case 'tomorrow':{
      const offset=Number(d.offset);
-     $('sheetHead').textContent=['오늘','내일','모레'][offset]+'의 운세';
+     $(dayStandalone()?'dayTitle':'sheetHead').textContent=['오늘','내일','모레'][offset]+'의 운세';
      $('morningBody').innerHTML=launch.morningPage(morningProfile,offset);
-     sheet.querySelectorAll('[data-offset]').forEach(k=>k.setAttribute('aria-pressed',String(k===b)));
-     sheet.scrollTop=0;break;
+     dayScope().querySelectorAll('[data-offset]').forEach(k=>k.setAttribute('aria-pressed',String(k===b)));
+     if(dayStandalone())window.scrollTo(0,0);else sheet.scrollTop=0;break;
    }
    case 'fortuneField':{
      const x=launch.daily(morningProfile,Date.now()+currentOffset()*86400000);
-     if(!x||x.day!==sheet.querySelector('.dayReading').dataset.day){refreshDay();break}
-     sheet.querySelectorAll('.luckTopics button').forEach(k=>k.setAttribute('aria-pressed',String(k===b)));
+     if(!x||x.day!==dayScope().querySelector('.dayReading').dataset.day){refreshDay();break}
+     dayScope().querySelectorAll('.luckTopics button').forEach(k=>k.setAttribute('aria-pressed',String(k===b)));
      $('luckDetail').innerHTML=launch.fieldNote(x,Number(d.axis),currentOffset());
-     if($('luckDetail').getBoundingClientRect().bottom>sheet.getBoundingClientRect().bottom-8)$('luckDetail').scrollIntoView({block:'nearest'});
+     if($('luckDetail').getBoundingClientRect().bottom>(dayStandalone()?innerHeight:sheet.getBoundingClientRect().bottom)-8)$('luckDetail').scrollIntoView({block:'nearest'});
      break;
    }
    case 'statsOn':launch.toggle(true,product);break;
@@ -1183,7 +1290,7 @@ document.addEventListener('click',ev=>{
      launch.vote(b,product);
      break;
    }
-   case 'openGroup':openRoom('',true);break;
+   case 'openGroup':if(launch.groupEnabled)openRoom('',true);break;
    case 'guide':enterManual();break;
    case 'backGuide':viewPair('bond',false);history.replaceState({product,step,entry:sessionEntry},'',location.hash==='#'+product+'/manual'?invite.address(product,'#'+product+'/bond/demo'):location.href);window.scrollTo(0,0);break;
    case 'usePledge':{
@@ -1202,7 +1309,7 @@ document.addEventListener('click',ev=>{
      const code=club.envelope(pairToken(),heat,+$('replyKind').value,+$('replyBy').value);
      launch.count('answer',product);showInvitation(false,'reply',code);break;
    }
-   case 'openBond':startPair(!sharedStep());break;
+   case 'openBond':if(sheet.open)closeSheet();startPair(!sharedStep());break;
    case 'newPair':startPair(false);break;
    case 'first':read();viewPair('first');break;
    case 'askPair':read();submitPair(true);break;
@@ -1220,7 +1327,7 @@ document.addEventListener('click',ev=>{
    case 'gallery':gallery();break;
    case 'skip':endRitual();break;
    case 'sound':window.HS_RITUAL?.toggleSound();break;
-   case 'replay':ritual(step);break;
+   case 'replay':ritual(step,true);break;
    case 'motionDemo':read();setDemo(true);stage('saju');break;
    case 'start':read();stage('start');break;
   case 'example':useExample(product);break;
@@ -1250,7 +1357,7 @@ document.addEventListener('click',ev=>{
  }
 });
 function closeSheet(){
- const direct=launch.cloud&&morningProfile&&location.hash==='#'+product+'/morning';
+ const direct=!dayStandalone()&&launch.cloud&&morningProfile&&location.hash==='#'+product+'/morning';
  discardCard();sheet.close();sheet.innerHTML='';
  if(direct)location.replace('/');
 }
@@ -1263,6 +1370,12 @@ function openLocation(state){
  const [topic,path,section,...tail]=location.hash.slice(1).split('/');
  product=['home','stock'].includes(topic)?topic:entryProduct;
  if(step==='group')room.clear();
+ if(!launch.groupEnabled&&(path==='group'||launch.entry==='group')){
+   forgetPair();step='paused';
+   document.title='호선생 · 이용 안내';
+   app.innerHTML='<section class="paper simple badLetter"><h1>이 풀이는 잠시 쉬고 있어요</h1><p>내 사주와 두 사람 궁합은 계속 보실 수 있어요.</p><button class="mainbtn" data-act="'+(launch.cloud?'portal':'start')+'">호선생 홈으로</button></section>';
+   shortcuts();return;
+ }
  if(path==='group'){
    if(topic!==product||tail.length||section===''){forgetPair();viewPair('broken',false);return}
    openRoom(section);return;
@@ -1271,7 +1384,9 @@ function openLocation(state){
    if(standalone){
      forgetPair();step='morning';
      if(recalc(true,fictitious)){viewPair('broken',false);return}
-     morningProfile.example=true;displayMorning(morningProfile,true);return;
+     morningProfile.example=true;allowMorningEdit=true;
+     document.title='오늘의 운세 · 호선생';shortcuts();
+     showDay('오늘의 운세','<div class="dayForm"><p>종합점수와 여섯 분야, 오늘의 방향과 숫자를 살펴보세요.</p>'+birthForm(empty,true,true)+'<button class="link" data-act="dailyDemo">가상 예시로 먼저 보기 ›</button></div>');return;
    }
    forgetPair();setDemo(true);stage('result','sum',false);
    openMorning();return;
@@ -1281,8 +1396,13 @@ function openLocation(state){
    setDemo(false);openBond(topic,tail.length?null:section,state);return;
  }
  if(path==='with'){
-   if(standalone&&!duo.decode(section,topic)?.ask){location.replace('/'+product+'/'+location.hash);return}
+   const sharedProfile=club.single(section,topic)?.profile||duo.decode(section,topic);
+   if(standalone&&sharedProfile?.kind){location.replace('/'+product+'/'+location.hash);return}
    setDemo(false);openLetter(topic,tail.length?null:section,state);return;
+ }
+ if(standalone&&!personalPage){location.replace('/');return}
+ if(path&&!['start','saju','result','example','preview'].includes(path)){
+   forgetPair();viewPair('broken',false);return;
  }
  if(!state||!location.hash)forgetPair();
  setDemo(path==='example'||path==='preview'||!!state?.demo);
@@ -1291,8 +1411,9 @@ function openLocation(state){
  if(next==='start'&&path==='start'&&!form.date&&state?.step==='start')restore();
  const canRead=demo||!!form.date||next==='start'||restore();
  stage(canRead?next:'start',section||'sum',false);
+ if(!canRead)toast('이 탭에 남은 입력이 없어요. 생일을 넣으면 다시 풀어드려요.');
 }
 openLocation(history.state);
-history.replaceState({product,step,tab,demo,entry:sessionEntry},'',location.hash?invite.address(product,location.hash):location.href);
+if(step!=='paused')history.replaceState({product,step,tab,demo,entry:sessionEntry},'',location.hash?invite.address(product,location.hash):location.href);
 window.addEventListener('popstate',ev=>openLocation(ev.state));
 })();

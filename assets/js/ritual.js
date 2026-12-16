@@ -371,7 +371,7 @@ function stockFrame(g,v,t){
    }
    g.restore();
  }
- // 26개 업종에 쓰인 오행과 간지를 대조하는 중심 인장.
+ // 전체 업종에 쓰인 오행과 간지를 대조하는 중심 인장.
  if(t<2.35){
    const size=(.7+.30*grow)*(1-ease(t,1.78,2.35));
    g.save();g.scale(size,size);ray(g,0,0,95,'#40d5ae',.44);
@@ -407,7 +407,10 @@ function stockFrame(g,v,t){
      tilt(g,x,y,(.33+.67*p)*(1+.27*sin(21*age)*Math.exp(-6*age)),(1-p)*.48);
      ray(g,0,0,49,jade,.63);
      disc(g,0,0,29,'#124c47');ring(g,0,0,29,gold,1.6);ring(g,0,0,25,jade,.85,.67);
-     text(g,v.matches[i],0,1,18,ivory,700,serif,42);g.restore();
+     const count=v.matches.filter(mark=>mark===v.matches[i]).length;
+     text(g,v.matches[i],0,count>1?-5:1,18,ivory,700,serif,42);
+     if(count>1)text(g,'×'+count,0,12,12,gold,700,serif,25);
+     g.restore();
      burst(g,x,y,age,gold,.93);
    }
  }
@@ -502,7 +505,7 @@ function readout(v,t){
  }else{
    copy=[
      [known?'팔자와 종목을 맞춰 봅니다':'명식과 종목을 맞춰 봅니다','업종과 첫 거래일의 기운을 견줍니다',v.sectorCount+'개 업종 · '+v.total+'개 종목'],
-     ['다섯 일주가 모입니다','궁합이 맞는 다섯 종목의 일주입니다',v.total+'개 종목 대조'],
+     ['다섯 종목의 일주를 봅니다','일주가 같은 종목도 함께 보여요',v.total+'개 종목 대조'],
      ['나의 투자 기질',v.type.line,v.type.name]
    ][stage];
  }
@@ -576,11 +579,17 @@ function play(el,mode,opt){
    const canvas=get('canvas');
    const px=Math.min(900,Math.max(400,Math.ceil(canvas.getBoundingClientRect().width*Math.min(2.5,window.devicePixelRatio||1))));
    canvas.width=canvas.height=v.px=px;v.g=canvas.getContext('2d');if(mode!=='bond')v.dial=makeDial(px);
+   let speed=1;
+   try{
+    const key='hs.animation.v1.'+mode;
+    if(!opt.replay&&mode!=='bond'&&sessionStorage.getItem(key))speed=v.duration/1.9;
+    sessionStorage.setItem(key,'seen');
+   }catch{}
    const start=performance.now();
-   v.backup=setTimeout(()=>{if(v===playing)stop()},v.duration*1000+360);
+   v.backup=setTimeout(()=>{if(v===playing)stop()},v.duration*1000/speed+360);
    function frame(now){
      if(v!==playing)return;
-     const t=Math.max(0,(now-start)/1000);
+     const t=Math.max(0,(now-start)*speed/1000);
      if(t>=v.duration||document.hidden||reduced.matches){stop();return}
      try{update(v,t)}catch(error){stop();console.error(error);return}
      v.frame=requestAnimationFrame(frame);

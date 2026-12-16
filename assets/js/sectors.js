@@ -30,7 +30,8 @@
     { id: 'med', name: '의료기기', elements: { metal: 6, wood: 3, water: 1 }, basis: '정밀한 기구는 금(金), 사람을 살리는 일은 목(木)으로 봅니다.' },
     { id: 'beauty', name: '화장품·생활용품', elements: { fire: 5, wood: 3, water: 2 }, basis: '꾸미고 드러내는 일은 화(火), 식물에서 얻은 원료는 목(木), 물과 향은 수(水)로 봅니다.' },
     { id: 'textile', name: '섬유·의류', elements: { wood: 8, fire: 2 }, basis: '실과 옷감은 목(木), 꾸밈은 화(火)로 봅니다.' },
-    { id: 'leisure', name: '여행·레저', elements: { water: 6, wood: 2, fire: 2 }, basis: '떠나고 노니는 일은 수(水), 새 길로 뻗는 발걸음은 목(木), 즐거움은 화(火)로 봅니다.' }
+    { id: 'leisure', name: '여행·레저', elements: { water: 6, wood: 2, fire: 2 }, basis: '떠나고 노니는 일은 수(水), 새 길로 뻗는 발걸음은 목(木), 즐거움은 화(火)로 봅니다.' },
+    { id: 'print', name: '인쇄·출판', elements: { wood: 4, metal: 4, water: 2 }, basis: '종이와 기록은 목(木), 정밀한 가공과 인쇄 장치는 금(金), 잉크와 전달은 수(水)로 읽습니다.' }
   ];
   var API = { list: LIST, note: '업종의 오행 구성은 업의 성질을 오행으로 읽은 해석 값이며 통계가 아닙니다. 풀이하는 사람에 따라 달리 보기도 합니다.' };
   root.GR_SECTORS = API;

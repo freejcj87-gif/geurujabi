@@ -138,7 +138,7 @@ function special(s,t){
    const data=readEnvelope(s,t);if(!data)return null;
    const r=B.match(data.a,data.b,data.mode);
    const card=data.which?reply(r,data.which,data.who):null;
-   return {path:'bond',title:card?.title||r.p.alias+' ♥ '+r.q.alias+' · '+flavors[data.heat],description:card?.text||r.story.title+' · '+r.mode.name+' 궁합을 함께 읽어 보세요.',button:card?'답장과 궁합 보기':'우리 궁합 보기',image:'bond.jpg'};
+   return {path:'bond',title:(card?.title||r.p.alias+' ♥ '+r.q.alias)+' · '+r.mode.name+' 궁합 · '+flavors[data.heat],description:card?.text||r.story.title+' · '+r.mode.name+' 궁합을 함께 읽어 보세요.',button:card?'답장과 궁합 보기':'우리 궁합 보기',image:'bond.jpg'};
  }
  const online=/^live1\.[a-f0-9]{32}$/.test(s);
  const list=online?null:unpack(s,t);

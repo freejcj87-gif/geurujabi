@@ -27,6 +27,12 @@ function address(product,fragment){
    const route={bond:'love',group:'group',manual:'shop',morning:'daily'}[part];
    if(typeof route==='string')return base+route+'/'+fragment;
    if(part==='with'&&window.HS_TOGETHER.decode(token||'',product)?.ask)return base+'love/'+fragment;
+   if(part==='with'){
+     const p=window.HS_SOCIAL.single(token,product)?.profile||window.HS_TOGETHER.decode(token||'',product);
+     if(p?.kind===0)return base+'me/'+fragment;
+     if(!p&&window.HS_LAUNCH?.standalone)return location.origin+location.pathname+fragment;
+   }
+   if(['reading','year'].includes(window.HS_LAUNCH?.entry))return base+(window.HS_LAUNCH.entry==='year'?'year':'me')+'/'+fragment;
  }
  return published?topics[product].url+fragment:fragment;
 }
@@ -84,6 +90,10 @@ function message(product,token){
    return {url:cloud?address(product,'#'+product+'/with/'+token):t.url+'#'+product+'/with/'+token,title:'나와 '+label+' 궁합 볼래요?',
      description:'내 사주 풀이를 보냈어요. 생일과 시간만 더하면 두 사람의 이야기가 펼쳐져요.',
      button:'사주 보고 궁합 풀기',image:'bond.jpg'};
+ }
+ if(!profile.kind){
+   const piece=window.HS_READING.summary(profile),path='#'+product+'/with/'+token;
+   return {url:cloud?address(product,path):t.url+path,title:(profile.example?'예시':'내')+' 사주 편지 · '+piece.name,description:piece.hook,button:'풀이와 궁합 보기',image:'share-letter.jpg'};
  }
  return {
    url:t.url+'#'+product+'/with/'+token,

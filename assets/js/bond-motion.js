@@ -101,12 +101,12 @@ function encounter(g,s,dt){
 }
 function finish(g,r,dt){
  const z=clip(dt/1.5),s=out(z*4);
+ shower(g,dt,r.score>=75?'heart':'wave',true);
  g.save();g.scale(s,s);g.shadowBlur=18;g.shadowColor='#f68093';
  heart(g,0,0,116,'#ffd997');heart(g,0,0,113,'#af3753');g.shadowBlur=0;
  g.fillStyle='#fff4d9';g.font='bold 53px Georgia,serif';g.textAlign='center';g.textBaseline='middle';
  g.fillText(Math.round(out(z*2)*r.score)+'',0,-14);
  g.font='600 14px sans-serif';g.fillText(r.mode.name+' 궁합',0,22);g.restore();
- shower(g,dt,r.score>=75?'heart':'wave',true);
 }
 function draw(v,t,strike){
  const {g,r}=v,i=Math.floor(t/pace),s=r.phases[i],dt=t-i*pace;

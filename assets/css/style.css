@@ -299,9 +299,9 @@ dialog .square{margin-right:-9px}
  .resultnav{padding:0 8px}
  .resultnav button{font-size:13.5px}
 }
-@media(min-width:820px){
+@media(min-width:960px) and (min-height:500px){
  body{background:var(--grain),radial-gradient(ellipse at 59% 12%,#214150,#0c202f 78%);background-attachment:fixed}
- .layout{display:grid;max-width:1000px;margin:0 auto;grid-template-columns:minmax(275px,1fr) 424px;gap:7vw;align-items:start;padding:34px 5.5vw}
+ .layout{display:grid;max-width:1000px;margin:0 auto;grid-template-columns:minmax(248px,1fr) minmax(424px,490px);gap:7vw;align-items:start;padding:34px 5.5vw}
  .guide{display:block;position:sticky;top:clamp(35px,calc(50vh - 284px),120px);min-width:0}
  .guide>h1{font-size:clamp(40px,5vw,58px);font-weight:800;line-height:1.23;letter-spacing:-.07em;margin-top:21px}
  .guide em{color:var(--gold)}

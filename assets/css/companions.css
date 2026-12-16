@@ -274,3 +274,98 @@
 .tryOwn{margin:-3px 0 18px;text-align:center}
 .tryOwn>p{margin:8px 4px 0;color:#ffedc7;font-size:14px;line-height:1.55;word-break:keep-all}
 @media print{.tryOwn,#pledgeStatus,.trialBox,.bookPractice{display:none!important}}
+
+/* 무료 편지와 공통 길찾기 */
+body.meTheme,.meTheme .book{--night:#112f2e;--sky:#1a4a43;--active:#175b4d;--tint:#e0eee3}
+body.meTheme{background:radial-gradient(ellipse at 55% 10%,#27544c,#0d2828 72%) fixed}
+.meTheme .book:before{background:var(--grain),radial-gradient(ellipse at 80% 8%,#265c50,#112f2e 48%)}
+.meTheme .stamp{background:#933e2e}
+.meTheme .welcome-copy{width:61%}
+.letterSpace{margin-top:0}
+.myReading h1,.myReading h2,.myReading h3,.letterYear h2,.letterYear h3{font-family:var(--serif);text-wrap:balance;line-height:1.43;letter-spacing:-.05em}
+.fortuneLetter,.letterYear{font-size:16px;line-height:1.83;letter-spacing:-.035em;text-wrap:pretty}
+.letterInk{margin-top:10px;padding-top:22px;border-top:1px solid var(--line);display:flow-root}
+.letterInk img{width:27%;margin:10px -4px 0 7px;float:right;shape-outside:margin-box}
+.letterInk h1,.letterYear h2{font-size:clamp(23px,6.1vw,27px);margin:9px 0 18px;color:#163f35}
+.letterInk p{clear:both;font-size:17px;line-height:1.8;font-family:var(--serif);font-weight:600;color:#342f26}
+.fromMaster{margin:12px 0 21px}
+.fromMaster span{text-align:right;font:600 15px/1.55 var(--serif);display:block;margin-top:10px}
+.fromMaster i{font:600 14px/1 var(--serif);display:inline-block;color:#973827;border:1px solid;border-radius:3px;padding:3px;transform:rotate(-6deg);margin-left:3px}
+.letterInk small,.insideMe small,.letterYear>small,#myNote small{color:#84532a;font-weight:700;font-size:13px}
+.heartNotes{padding:20px 0;border-block:1px solid var(--line);scroll-margin-top:12px}
+.heartNotes h2,.letterYear h3,#myNote h3{font-size:19px}
+.noteChoices{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0 10px}
+.noteChoices button,#century button{padding:9px 12px;font-size:14px;color:#214d42;min-height:44px;border:1px solid #9dad96;border-radius:22px;background:#fffcf3;font-weight:600;letter-spacing:-.04em}
+.noteChoices button[aria-pressed=true]{background:#185547;color:#fff6d9;border-color:#185547}
+#myNote h3{margin:5px 0 9px;color:#17493f}
+#myNote:has(h3){margin-top:18px}
+.oneThing{padding:16px;margin-top:15px;background:#e6ebdd;border-radius:4px 14px 14px 4px;border-left:3px solid #396557;line-height:1.75}
+.oneThing b{display:block;font-size:13px;color:#255247;margin-bottom:5px}
+.insideMe{padding-top:18px}.insideMe p{margin:5px 0 17px}
+.letterYear{margin:20px 0}.letterYear p{margin:9px 0}.letterYear h3{margin-top:24px}
+.letterYear summary,.annualSelect,.allLinks button,.reuseDate,#century button{display:flex;align-items:center;min-height:44px}
+.annualSelect{margin-top:12px;justify-content:space-between;gap:15px;color:#514728;font-weight:600}
+.annualSelect .ctl{width:55%}.letterYear summary{cursor:pointer;color:#185547;font-size:15px;font-weight:bold}
+.letterYear summary:after{content:'＋';margin-left:auto}.letterYear details[open] summary:after{content:'−'}
+.letterYear ol{padding:0;list-style:none}.letterYear li{padding:9px 0;border-top:1px solid var(--line);font-size:14px}.letterYear li b{display:block;color:#795028}
+.nextReading{margin:20px 0}.continueMemo{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:4;min-height:48px;font-size:15px;font-weight:700;margin:0 auto;background:var(--active);border:1px solid #faf2de9c;padding:8px 22px;box-shadow:0 3px 14px #12252540;color:#fff7e2;border-radius:27px;gap:8px}
+.letterSpace:has(.nextReading:focus-within) .continueMemo{visibility:hidden}
+.reuseDate{margin-top:12px;width:100%;background:var(--tint);color:var(--active);border-radius:9px;font-size:14px}
+#century:not(:empty){display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;color:#635336;font-size:13px}
+#century button{padding:6px 13px}
+#app .foot button,#sheet .link,.mast .switch,.myReading .link,.pairStory .link{min-height:44px}
+.allLinks button{width:100%;padding:12px 6px;gap:15px;border-bottom:1px solid var(--line);text-align:left;justify-content:flex-start}
+.allLinks small{color:#875b29}.allLinks button[aria-current]{font-weight:800;color:#17584c}
+#app .mast .years{gap:8px}#app .mast .switch{padding-left:9px}
+.guestSafety{font-size:13px;text-align:center;color:#fff1d6;padding:9px}
+.pairTabs{display:grid;grid-template-columns:1.12fr 1fr .8fr 1fr;gap:2px;margin:16px 0 19px;border-bottom:1px solid #d9b3aa}
+.pairTabs button{min-height:46px;font-size:13px;color:#6c4247;padding:2px 1px;letter-spacing:-.045em}
+.pairTabs button[aria-pressed=true]{border-bottom:3px solid #9a374b;color:#882637;font-weight:800}
+.jointSend{display:grid;gap:9px;margin-top:18px}.jointSend .mainbtn,.jointSend .replyBtn{width:100%;margin:0;min-height:48px;border-radius:13px;font-size:15px}
+#app [hidden]{display:none!important}
+@media(max-width:365px){.noteChoices button{padding:8px 9px;font-size:13px}#app .mast .brand{gap:5px;font-size:16px}#app .mast .years{gap:6px}#app .mast .yearbtn{font-size:12px}#app .mast .yearbtn .icon{display:none}.pairTabs button{font-size:12px}.meTheme .welcome-copy>p:last-child{font-size:12px}}
+@media(min-width:960px){.guide{top:24px}#shortcuts button{padding:9px 0;min-height:44px}}
+@media print{.continueMemo,.pairTabs,.jointSend{display:none!important}}
+
+.weekDots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:end;gap:4px;text-align:center;margin:15px 0;color:#236153}
+.weekDots b,.weekDots small{font-size:12px;letter-spacing:-.02em;white-space:nowrap}
+.weekDots small{font-size:11px}
+.weekDots i{display:block;max-width:18px;background:#829c86;margin:4px auto;border-radius:3px 3px 0 0}.weekDots div:last-child i{background:#205646}
+
+.insideMe h2{font-size:21px;margin:6px 0 12px;color:#254c40}
+.myReading .letterInk small{line-height:1.4;display:block}
+.inputScope{font-size:13px;line-height:1.5;margin:0 0 14px;color:#684428}
+.continueMemo{display:flex;width:fit-content;margin-inline:auto;min-width:210px;justify-content:center}
+#app .resultnav.hasHome{grid-template-columns:38px repeat(5,minmax(0,1fr))}
+#app .resultnav .navStamp{font:600 18px var(--serif);color:var(--gold)}
+#app .trialBox>div>:is([data-act=statsOn],[data-act=statsOff]),#sheet .trialBox>div>:is([data-act=statsOn],[data-act=statsOff]){background:#fef9ec;border:1px solid #927650;color:#64482c;min-height:44px;font-size:13px;flex:1 1 110px}
+#app[data-product=stock]:not(.inBond) .bondJump{background:#eaf3ec;border-color:#9ebbb3;color:#154c45}
+#app[data-product=stock]:not(.inBond) .bondJump span{color:#826826}
+#app[data-product=stock]:not(.inBond) [data-heat="1"][aria-pressed=true]{background:#946423}
+#app[data-product=stock]:not(.inBond) [data-heat="2"][aria-pressed=true]{background:#704916}
+.sendChooser{display:grid;gap:10px}.sendChooser button{font-size:15px;width:100%;justify-content:center;min-height:48px;margin:0}
+.dailyPaper{margin:0 12px 14px;padding:15px;border-radius:17px}
+.dailyPaper .dayForm .formbox{padding-inline:3px;background:none}
+.dailyPaper .dayForm>p{font-size:14px;color:#4e6156;margin:4px}
+.dailyPaper .dayForm .link{margin:auto;min-height:44px}
+.dailyPaper .dayUser{padding:0}
+.dailyPaper .dayUser button{min-height:44px}
+.dailyPaper .dayTabs button{min-height:44px}
+#app .smallConsent{display:flex;justify-content:center;gap:6px;align-items:center;margin:12px 0;font-size:13px;min-height:44px;color:#564436}
+.smallConsent input{width:17px;height:17px;accent-color:var(--active)}
+.storeThis{min-height:44px;font-size:14px;color:var(--active);padding:9px 12px;width:100%;background:var(--tint);border-radius:10px;margin:12px 0}
+@media(max-width:349px){.dailyPaper{padding:10px;margin-inline:8px}#app .resultnav.hasHome{padding:0 4px;grid-template-columns:32px repeat(5,minmax(0,1fr))}}
+
+.fullIndex{margin:0 0 16px;padding:16px 20px 10px;background:#fff8eb;border-radius:14px;color:#512730}
+.fullIndex h2{font-size:17px;line-height:1.4;margin:0 0 6px}
+.fullIndex button{display:flex;align-items:center;justify-content:flex-start;text-align:left;font-size:15px;min-height:44px;width:100%;color:#422c2e;border-bottom:1px solid #dcc7b9;gap:12px}
+.fullIndex small{font:700 13px var(--serif);color:#873c43}
+.fullIndex button:last-child{border:0}
+.dayHint{padding:12px 0 4px;font-size:14px;color:#364b43;line-height:1.6}
+.dayHint b,.dayHint small{display:block;color:#185747}.dayHint small{font-size:12px;margin-top:4px;color:#615949}
+.initialState{text-align:center;padding:40px 16px;color:var(--ivory);font-size:16px}
+.letterYear li span{display:block;font-size:13px;color:#675b47}
+.myReading .toName{margin-top:9px;font-size:17px}
+.combo:has([aria-invalid=true]){border-color:#954c24;outline:1px solid #954c24}
+#app .askPair,.dayForm .link,.dayUser button{min-height:44px}
+@media print{.fullIndex{display:none!important}}
