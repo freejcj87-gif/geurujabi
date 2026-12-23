@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id);
 const app=$('app'),sheet=$('sheet');
 const standalone=!!window.HS_LAUNCH?.standalone,assetBase=standalone?new URL('/stock/',location.href):document.baseURI;
 const personalPage=['year','reading'].includes(window.HS_LAUNCH?.entry),yearPage=window.HS_LAUNCH?.entry==='year';
-const letters=window.HS_READING;
+const letters=window.HS_FORTUNE;
 let concern=null;
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 const A=window.TJ_ANALYSIS,C=TJ_CONTENT,R=TJ_REGIONS,E=SajuEngine,S=GR_STOCK,G=GR_CONTENT,SEC=window.GR_SECTORS,STK=standalone?null:S.attachAll(GR_STOCKS,GR_STOCKS_ALL);
@@ -31,7 +31,7 @@ const bullet=items=>`<ul class="block-list">${items.filter(Boolean).map(item=>`<
 const check=(id,label,selected=false)=>`<label class="ck"><input type="checkbox" id="${id}" ${selected?'checked':''}>${label}</label>`;
 const btn=(cap,act)=>`<button type="button" class="link" data-act="${act}">${cap}${chevron}</button>`;
 const num=n=>String(n).padStart(2,'0');
-const now=new Date(Date.now()+32400000),baseYear=now.getUTCFullYear(),defaultYear=baseYear+(yearPage||now.getUTCMonth()>=9?1:0);
+const now=new Date(Date.now()+32400000),baseYear=now.getUTCFullYear(),defaultYear=baseYear+(now.getUTCMonth()>=9?1:0);
 const years=[baseYear,baseYear+1,baseYear+2];
 const empty={name:'',date:'',time:'',cal:'solar',leap:false,unknown:false,sex:'',fix:true,zip:'whole'};
 const fictitious={...empty,date:'1990.05.15',time:'14:30',sex:'M'};
@@ -107,9 +107,9 @@ function setDemo(value){
  demo=value;
 }
 function menuLinks(){
- const items=[['me','내 사주'],['daily','오늘의 운세'],['year','신년운세'],['love','인연잡이 · 두 사람 궁합'],['shop','우리 둘의 사용설명서'],['stock','그루잡이 · 주식 풀이'],['home',H.name+' · '+H.subject+' 풀이']];
+ const items=[['me','내 사주'],['daily','오늘의 운세'],['year','신년운세'],['love','인연잡이 · 두 사람 궁합'],['family','가족 궁합 · 2~4명'],['shop','우리 둘의 사용설명서'],['book','나의 사주첩 · 첫 3쪽'],['stock','그루잡이 · 주식 풀이'],['home',H.name+' · '+H.subject+' 풀이']];
  return (launch.cloud?'<button data-act="portal"><small>虎</small>호선생 홈</button>':'')+items.map(([key,name],i)=>{
- const attr=launch.cloud?'data-path="'+key+'"':key==='love'?'data-act="openBond"':key==='stock'||key==='home'?'data-product="'+key+'"':'';
+ const attr=key==='family'?'data-act="family"':launch.cloud?'data-path="'+key+'"':key==='love'?'data-act="openBond"':key==='stock'||key==='home'?'data-product="'+key+'"':'';
  return attr?`<button ${attr} ${location.pathname==='/'+key+'/'?'aria-current="page"':''}><small>0${i+1}</small><span class="f1">${name}</span>${chevron}</button>`:'';
  }).join('')+(launch.groupEnabled?'<button data-act="openGroup">단톡방 궁합</button>':'');
 }
@@ -137,7 +137,7 @@ function entry(){
  <img class="master" src="${home()?ART.compass:ART.brush}" alt="${home()?'패철을 든':'붓을 든'} 호선생">
  <div class="welcome-copy"><p class="little">호선생의 무료 사주풀이</p>
  <h1>${personalPage?yearPage?`${year}년<br><em>나의 한 해</em>`:'내 마음에<br><em>온 편지</em>':`사주로 찾는<br><em>나의 ${subject()}</em>`}</h1>
- <p>${personalPage?yearPage?'입춘부터 열두 달,<br>한 달에 한 가지씩 짚어봐요.':'요즘 어떤 하루를 보내세요?<br>태어난 날부터 풀어볼게요.':home()?H.hero:'나의 투자 기질과<br>종목 궁합을 알아보세요.'}</p></div></div>
+ <p>${personalPage?yearPage?'도움과 인연, 챙길 일.<br>먼저 세 달을 짚어봐요.':'마음에 걸렸던 일과<br>앞으로 눈여겨볼 한 달.':home()?H.hero:'나의 투자 기질과<br>종목 궁합을 알아보세요.'}</p></div></div>
  ${incoming?'<button type="button" data-act="letter" class="backToLetter">친구가 보낸 풀이로 돌아가기</button>':''}
  ${birthForm(form)}
  ${launch.groupEnabled?`<div class="homeCircle"><button type="button" data-act="openGroup">단톡방 궁합 · 3~10명 ${chevron}</button></div>`:''}`;
@@ -164,7 +164,7 @@ function birthForm(f,pair=false,forDaily=false){
  <button class="mainbtn" id="startBtn" type="submit">${forDaily?'내 운세 보기':circle?'모임에 참여하기':first?'다음 · 상대방 입력':pair?'우리 궁합 보기':yearPage?'내 신년운세 보기':'내 사주 풀이 보기'} ${svg('arrow')}</button>
  ${first&&!forDaily?`<button type="button" data-act="askPair" class="askPair">${svg('invite')}내 사주를 보내고 상대에게 입력 부탁하기</button>`:''}
  ${step==='pair'&&incoming?.local&&!forDaily?`<button type="button" class="askPair" data-act="askFromSecond">${svg('invite')}대신 상대에게 입력 부탁하기</button>`:''}
- <p class="entryhint">${svg('lock')}${forDaily?'선택한 경우에만 내 생일을 이 탭에 남겨요.':circle?'생년월일시 원문은 모임에 보내지 않아요.':pair&&!first&&!incoming?.local?'내 입력과 궁합은 자동으로 전송되지 않아요.':'기기에서 계산하고 이 탭에만 입력을 기억해요.'}</p></form>`;
+ <p class="entryhint">${svg('lock')}${forDaily?'선택한 경우에만 내 생일을 이 탭에 남겨요.':circle?'생년월일시 원문은 모임에 보내지 않아요.':first?'선택한 경우에만 내 생일을 이 탭에 남겨요.':pair&&incoming?.local?'상대 생일은 저장하지 않고 이 화면에서만 써요.':pair?'내 입력과 궁합은 자동으로 전송되지 않아요.':'기기에서 계산하고 이 탭에만 입력을 기억해요.'}</p></form>`;
 }
 function read(){
  if(!$('birth'))return;
@@ -195,10 +195,10 @@ function recalc(pair=false,dailyInput=null){
        sessionStorage.setItem('hoseonsaeng.v1.last','personal');
      }catch{toast('이 기기에서 탭 저장을 사용할 수 없어요.')}
    }
-   if(dailyInput)morningProfile=profile;
+   if(dailyInput)morningProfile={...profile,birthMonth:reading.engine.pillars.month.branch};
    else if(step==='group')groupEntry=profile;
-   else if(step==='first'){incoming={local:true,topic:product,profile};pairMine=null}
-   else pairMine=profile;
+   else if(step==='first'){kinCharts=[reading];incoming={local:true,topic:product,profile};pairMine=null}
+   else {pairMine=profile;if(incoming?.local&&kinCharts[0])kinCharts[1]=reading}
    return null;
  }
  if(!home()&&!personalPage)reading.stock=S.analyze(reading,SEC,STK,picks);
@@ -256,7 +256,8 @@ function saju(){
  ${personalPage?'':`<div class="nextReading">${home()?fold(H.settings,conditionsHTML()):conditionsHTML()}
  <button class="mainbtn" id="nextBtn" data-act="result">${subject()} 풀이 보기 ${svg('arrow')}</button>
  <p class="subtle">${home()?'지역과 예산은 결과에서 바꿀 수 있어요.':'종목은 결과에서 세 개까지 고를 수 있어요.'}</p>${home()?'':warn(G.SHORT_NOTE)}</div>`}
- ${morningButton()}${friendAction()}${shareReadingButton()}
+ ${morningButton()}${friendAction()}
+ ${launch.cloud?'<a class="peekBook" href="/book/">나의 사주첩 · 첫 세 쪽 무료로 보기 <span>›</span></a>':''}${shareReadingButton()}
  <p class="subtle">공유하면 일간과 오행을 담은 짧은 풀이만 보여요. 나의 고민과 생년월일시 원문은 보내지 않아요.</p>
  ${!personalPage?fold('말맛을 바꿔서 한마디 더',heatBlock()):''}</section></div>
  ${personalPage?'':`<button class="continueMemo" data-act="result">${subject()} 풀이로 이어보기 ${chevron}</button>`}`;
@@ -465,6 +466,7 @@ function result(){
 
 // 궁합만의 두 입력은 일반 풀이와 분리하고 메모리에만 둔다.
 let incoming=null,pairDraft={...empty},firstDraft={...empty},pairMine=null,bondMode=0;
+let kinCharts=[];
 const bond=window.HS_BOND;
 const club=window.HS_SOCIAL,launch=window.HS_LAUNCH;
 // 호환성을 위해 기존 부호 형식은 유지하고 새 궁합·답장 링크의 시각 제공 여부와 투자 유형은 고정한다.
@@ -532,7 +534,7 @@ function displayMorning(profile,allowEdit){
 }
 function openMorning(){
  launch.count('daily',product);
- displayMorning(duo.profile(rd,'saju',demo),demo);
+ displayMorning({...duo.profile(rd,'saju',demo),birthMonth:rd.engine.pillars.month.branch},demo);
 }
 function planDayChange(){
  clearTimeout(dayTimer);
@@ -568,7 +570,7 @@ function morningButton(){
  return `<button class="dailyBtn" type="button" data-act="morning"><span>朝</span><div>오늘의 운세 보기<small>종합점수와 여섯 분야 · 행운의 방향과 숫자</small></div>${chevron}</button>`;
 }
 function manualButton(){
- return `<button class="manualBtn" data-act="guide"><img src="${ART.manual}" alt=""><span><small>한 쌍 4,900원 기획 · 무료 체험</small><strong>우리 둘의 사용설명서</strong><em>열 가지 이야기와 일주일 약속 읽기 ›</em></span></button>`;
+ return `<button class="manualBtn" data-act="guide"><img src="${ART.manual}" alt=""><span><small>두 사람에게 드리는 무료 체험</small><strong>우리 둘의 사용설명서</strong><em>열 가지 이야기와 일주일 약속 읽기 ›</em></span></button>`;
 }
 function enterManual(){
  if(!pairMine||!incoming)return;
@@ -585,7 +587,7 @@ function printManual(){
 }
 const sharedStep=()=>['letter','first','pair','bond','broken','manual','group'].includes(step);
 function forgetPair(){
- heat=0;answer=null;groupEntry=null;groupDraft={...empty};room.clear();
+ heat=0;answer=null;groupEntry=null;groupDraft={...empty};kinCharts=[];room.clear();
  incoming=null;pairDraft={...empty};firstDraft={...empty};pairMine=null;bondMode=0;
 }
 function friendAction(){
@@ -611,6 +613,7 @@ function firstPage(){
   <button type="button" data-act="bondDemo">예시 보기 ${chevron}</button></div>
  </section>
   ${launch.groupEnabled?`  <button class="circleJump" data-act="openGroup"><img src="${ART.circle}" alt=""><span><small>3~10명 함께</small>우리 단톡방 궁합</span>${chevron}</button>`:''}
+ <button type="button" class="kinOpen" data-act="family"><span>家</span><b>우리 가족은 어떨까?<small>부모와 자녀 · 형제자매 · 2~4명</small></b>${chevron}</button>
  <div class="bondChoose">${choices()}</div>
  ${birthForm(firstDraft,true)}`;
 }
@@ -638,7 +641,7 @@ function sharedForm(){
  <button type="button" class="knownFriend" data-act="${incoming.local?'first':'letter'}">
  <span class="stamp">${d.hanja[0]}</span><span class="f1">${p.example?'가상 예시':incoming.local?'나':'보낸 분'} · ${d.name}<small>${d.image}</small></span>
  <span class="autoBadge">${svg('check')}입력 완료</span>${chevron}</button>
- <p class="guestSafety">받은 링크의 사주 요약을 불러왔어요. 보낸 분은 대화방에서 확인해 주세요.</p>
+ ${incoming.local?'':'<p class="guestSafety">받은 링크의 사주 요약을 불러왔어요. 보낸 분은 대화방에서 확인해 주세요.</p>'}
  ${choices()}</div>
  ${birthForm(pairDraft,true)}`;
 }
@@ -703,6 +706,7 @@ function pairResult(){
     ${fold('점수를 정하는 방법',`<p class="bodytext">일간의 관계, 일지의 합과 충돌, 상대가 필요로 하는 오행에 나의 강한 기운이 얼마나 맞는지 비교합니다. 각 분야에 해당하는 십성의 기운도 양쪽에서 살핍니다. 화살표는 더 힘을 보태는 쪽에서 받는 쪽을 가리킵니다.</p>
       <p class="bodytext">${r.mode.name} 점수는 ${r.cards.map((c,i)=>c.name+' '+r.mode.weights[i]+'%').join(', ')}의 비중으로 합산해 반올림합니다.</p><p class="subtle">인연잡이에서 정한 오락용 기준입니다. 실제 관계의 성공 확률이나 재정 전망을 뜻하지 않습니다.</p>`)}
    </div><button type="button" class="mainbtn" data-act="pairOptions">${svg('share')}상대에게 결과 보내기</button>
+   ${incoming.local&&kinCharts.length===2?fold('두 사람의 한 해 · 서로 기댈 달',HS_KIN.panel(kinCharts,['나','상대방'],defaultYear)):''}
    ${manualButton()}
    ${example?'<button type="button" class="shareOutline meToo" data-act="newPair">내 정보로 궁합보기</button>':edit}
    ${launch.groupEnabled?'<button type="button" class="shareOutline meToo" data-act="openGroup">친구들과 단톡방 궁합 보기</button>':''}
@@ -1129,6 +1133,7 @@ function formatValue(input,mode){
  }
 }
 document.addEventListener('submit',ev=>{
+ if(ev.target.id==='kinForm'){ev.preventDefault();HS_KIN.submit(ev.target);return}
  if(ev.target.id!=='birth')return;
  ev.preventDefault();
  if($('century')?.childElementCount){$('century').firstElementChild.focus();return}
@@ -1155,6 +1160,9 @@ document.addEventListener('input',ev=>{
 });
 document.addEventListener('change',ev=>{
  const t=ev.target;
+ if(t.dataset.k==='skip'){
+   const time=t.closest('fieldset').querySelector('[data-k="time"]');time.disabled=t.checked;if(t.checked)time.value='';return;
+ }
  if(t.id==='letterYear'){
    const before=year;year=+t.value;
    if(recalc()){year=before;t.value=year;return}
@@ -1196,6 +1204,7 @@ document.addEventListener('click',ev=>{
  if(!b)return;
  $('toast').hidden=true;
  const d=b.dataset,key=d.act;
+ if(d.kin){HS_KIN.resize($('kinForm'),Number(d.kin));return}
  if(d.path){location.assign('/'+d.path+'/');return}
  if(d.full){$('date').value=d.full;formatValue($('date'),'date');clearIssue();if(!$('unknown').checked)$('time').focus();else $('startBtn').focus();return}
  if(d.leaf!=null){
@@ -1261,6 +1270,10 @@ document.addEventListener('click',ev=>{
      <button class="shareOutline" data-act="reply">${svg('invite')}궁합 결과에 답장하기</button>
      <p class="subtle">받는 분과 먼저 상의해 주세요. 공유할 링크의 내용은 보내기 전에 확인할 수 있어요.</p></div>`);break;
    case 'askFromSecond':read();showInvitation(false,'ask');break;
+   case 'family':showSheet('우리 가족 궁합',HS_KIN.form());break;
+   case 'kinDemo':HS_KIN.submit($('kinForm'),true);break;
+   case 'kinEdit':$('kinAnswer').hidden=true;$('kinAnswer').innerHTML='';$('kinForm').hidden=false;sheet.scrollTop=0;$('kinForm').querySelector('[data-kin][aria-pressed="true"]').focus();break;
+   case 'saveYear':if(rd)letters.saveYear(rd);break;
    case 'reuse':reuseDate();break;
    case 'dailyDemo':displayMorning(morningProfile,true);break;
    case 'portal':if(launch.cloud)location.assign('/');break;
@@ -1286,10 +1299,6 @@ document.addEventListener('click',ev=>{
    case 'statsOn':launch.toggle(true,product);break;
    case 'statsOff':launch.toggle(false,product);break;
    case 'statsShow':launch.toggle(null,product);break;
-   case 'interest':{
-     launch.vote(b,product);
-     break;
-   }
    case 'openGroup':if(launch.groupEnabled)openRoom('',true);break;
    case 'guide':enterManual();break;
    case 'backGuide':viewPair('bond',false);history.replaceState({product,step,entry:sessionEntry},'',location.hash==='#'+product+'/manual'?invite.address(product,'#'+product+'/bond/demo'):location.href);window.scrollTo(0,0);break;
@@ -1390,6 +1399,9 @@ function openLocation(state){
    }
    forgetPair();setDemo(true);stage('result','sum',false);
    openMorning();return;
+ }
+ if(path==='family'&&topic===product){
+   openBond(topic,undefined,state);showSheet('우리 가족 궁합',HS_KIN.form());return
  }
  if(path==='manual'&&topic===product&&section===undefined){directManual(topic);return}
  if(path==='bond'){

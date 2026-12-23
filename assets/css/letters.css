@@ -1,0 +1,69 @@
+/* 호선생의 편지. 표지와 본문에 같은 먹색을 쓰고 날짜에만 인주색을 쓴다. */
+.newLetter,.newYear,.kinResult,#kinForm{--pine:#15483e;--seal:#913e2f;--gold:#815324;color:#302c22;word-break:keep-all;overflow-wrap:anywhere}
+.newLetter .letterInk{margin-top:10px;padding:15px 0 0}
+.letterSeal{display:flex;gap:11px;align-items:center}
+.newLetter .letterSeal img{width:58px;height:58px;object-fit:contain;margin:0;float:none}
+.newLetter .letterSeal small{line-height:1.55;color:var(--gold);font-weight:600;font-size:12px}
+.newLetter .letterSeal b{font:700 14px/1.6 var(--serif);color:var(--pine)}
+.newLetter .letterInk h1{margin:14px 0;font:800 clamp(22px,5.65vw,26px)/1.48 var(--serif);letter-spacing:-.055em;color:var(--pine);text-wrap:pretty}
+.newLetter .letterInk p{font:500 16px/1.82 var(--serif);margin:0}
+.newLetter .letterInk .weave{font:500 14px/1.65 var(--sans,sans-serif);margin:12px 0 0;color:#64523b}
+.whisper{border:1px solid #ceac799c;border-radius:4px 18px 4px 18px;padding:15px 17px 16px;margin:18px 0 14px;background:linear-gradient(123deg,#f8e8ca99,#f7e8d74a);box-shadow:inset 0 0 0 3px #fff7e870}
+.whisper h2{display:flex;gap:6px;align-items:center;justify-content:space-between;margin:0 0 8px}
+.whisper h2 span{font:700 14px var(--serif);color:#713b25}
+.whisper h2 strong{color:var(--seal);font-size:19px}
+.whisper p,.kinResult p{font-size:15px;line-height:1.73;margin:5px 0 0;text-wrap:pretty}
+.whisper small{display:block;color:#655440;font-size:12px;line-height:1.55;margin-top:9px}
+.letterFold{border-top:1px solid var(--line);margin:0}
+.letterFold summary{display:flex;align-items:center;font:700 15px/1.55 var(--serif);color:#15483e;cursor:pointer;list-style:none;padding:13px 0;gap:8px;min-height:48px}
+.letterFold summary::-webkit-details-marker,.newYear summary::-webkit-details-marker{display:none}
+.letterFold summary:after{content:'＋';margin-left:auto;font:500 17px/1 sans-serif}
+.letterFold[open] summary:after{content:'−'}
+.letterFold p{margin:0 0 14px;font-size:15px;line-height:1.75}
+.letterFold small,.kinResult small{color:#86542d;font-weight:700;font-size:13px;line-height:1.6}
+.letterFold .insideMe{padding:0 0 1px}
+.newLetter .heartNotes{margin:4px 0 0;border-bottom:0}
+.newLetter .heartNotes h2{margin-top:0}
+.peekBook,.yearSave{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:13px 15px;min-height:48px;text-decoration:none;background:#ede6d6;border:1px solid #d6c6ab;border-radius:12px;font-size:15px;color:#523e21;font-weight:650;margin:12px 0}
+.yearSave{justify-content:center;background:#174b42;color:#fff9e9;border:0}
+.yearTiles{display:grid;gap:10px;margin:14px 0}
+.seasonTile{--accent:#235849;position:relative;background:#e7edddab;padding:14px 17px;border-radius:4px 14px 14px 4px;border-left:3px solid var(--accent)}
+.seasonTile.love{--accent:#903f36;background:#f1e0d5a8}
+.seasonTile.care{--accent:#7e531f;background:#efe6cda6}
+.seasonTile small{color:var(--accent);font-size:13px;font-weight:700}
+.newYear .seasonTile h3{margin:3px 0 5px;color:var(--accent)}
+.newYear .seasonTile p{font-size:15px;line-height:1.65;margin:0}
+.newYear>p.subtle{font-size:13px}
+.dayConnection{padding:10px 13px;background:#f1e7d7;border-radius:10px}
+.kinOpen{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:14px 17px;border-radius:14px;margin:11px 0 16px;background:#fff2dd;border:1px solid #d9bb8d;color:#693427}
+.kinOpen b{flex:1;font:800 17px/1.4 var(--serif)}.kinOpen small{display:block;font:500 13px/1.6 sans-serif;color:#764537}
+.kinOpen span{font:700 20px var(--serif);color:#fff5e1;background:#9e4a38;padding:5px 8px;border-radius:8px 5px 7px 4px}
+.kinOpen svg{width:18px;height:18px}
+#kinForm>p{font-size:14px;line-height:1.6;margin:10px 0}
+.kinPick{display:flex;gap:8px;margin:14px 0}
+.kinPick button{flex:1;border:1px solid #cdb591;font-size:16px;min-height:44px;border-radius:12px}
+.kinPick button[aria-pressed=true]{background:var(--seal);color:#fff}
+.kinRow{border:1px solid #ccb799;min-width:0;border-radius:13px;margin:15px 0;padding:12px;display:grid;gap:12px}
+.kinRow legend{padding:0 6px;font-weight:700;color:var(--seal);font-family:var(--serif)}
+.kinRow div{display:flex;gap:8px;align-items:end}.kinRow div>*{flex:1;min-width:0}
+#kinForm label{font-size:14px;font-weight:650}
+#kinForm input:not([type=checkbox]),#kinForm select{background:#fffdf8;border:1px solid #baaa91;border-radius:9px;color:#272218;display:block;width:100%;margin-top:4px;padding:9px 8px;min-height:44px;font-size:16px}
+#kinForm input:disabled{opacity:.48}
+#kinForm input[type=checkbox]{accent-color:#903f36;width:18px;height:18px;vertical-align:middle;margin:0}
+.kinRow div label:last-child{display:flex;gap:5px;align-items:center;justify-content:center;min-height:44px}
+#kinAlert{color:#942e20}
+.kinResult{margin-top:15px;font-size:15px;line-height:1.75}
+.kinResult h2,.kinResult h3,.kinResult h4{font-family:var(--serif);color:var(--seal);letter-spacing:-.035em;line-height:1.48}
+.kinResult h2{font-size:22px;margin:6px 0 12px}
+.kinResult h3{font-size:18px;margin:22px 0 10px}
+.kinResult h4{font-size:16px;margin:4px 0;color:#204b41}
+.kinResult article{margin:0 0 10px;background:#ffffff69;border:1px solid var(--line);border-radius:12px;padding:12px}
+.kinResult .subtle{font-size:13px}
+.kinFlow{display:flex;gap:4px;align-items:end;justify-content:space-evenly;margin:17px 0 3px}
+.kinFlow i{color:#70442f;display:block;text-align:center;flex:1;font:600 12px/2 sans-serif}
+.kinFlow i:before{display:block;content:'';border-radius:6px 6px 2px 2px;background:#b5c5ad;height:var(--rise)}
+.kinFlow .peak:before{background:#ac4936}
+.kinAsk{padding:14px 16px;background:#f6e5d3;border-radius:3px 14px 3px 14px;margin:13px 0}
+.kinAsk p{font:700 17px/1.65 var(--serif);color:#582c22}
+@media(max-width:350px){.newLetter .letterInk h1{font-size:21px}.newLetter .letterSeal img{width:45px;height:45px}.newLetter .letterSeal b{font-size:13px}.kinRow{padding:10px}.kinRow div label:last-child{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){.seasonTile,.kinResult article{animation:unfoldLetter .36s ease-out both}.seasonTile:nth-child(2){animation-delay:.09s}.seasonTile:nth-child(3){animation-delay:.18s}@keyframes unfoldLetter{from{transform:translateY(6px);opacity:.2}}}

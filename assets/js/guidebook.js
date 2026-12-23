@@ -156,11 +156,11 @@ function render(a,b,m,art,interest='',showTime=true){
  <p class="mission"><b>${i===9?'편지를 마치며':'둘이 해 볼 일'}</b>${c.tryIt}</p><p class="basis">${c.evidence}</p></article>`;
  const titles=['마음이 오가는 순간','둘만의 기준','생활과 협업','나란히 서는 법','마지막 편지'];
  return `<div class="guidebook"><div class="bookTools"><button data-act="backGuide">‹ 궁합 보기</button><button data-act="printGuide">인쇄 · PDF 저장</button></div>
- ${sheet(1,r.mode.name+' 편',`<div class="jacket"><p>두 사람을 위한 이야기 10편 · 인쇄 7쪽</p><h1>우리 둘의 사용설명서</h1><img src="${art}" alt="호선생 두 마리가 달빛 아래 책 속 배와 닻을 살펴보는 모습"><h2>${names.join(' · ')}</h2><p>${r.p.sign}　${r.q.sign}　｜　${r.mode.name} 궁합 ${r.score}점</p></div>
+ ${sheet(1,r.mode.name+' 편',`<div class="jacket"><p>두 사람이 함께 읽는 열 가지 이야기</p><h1>우리 둘의 사용설명서</h1><img src="${art}" alt="호선생 두 마리가 달빛 아래 책 속 배와 닻을 살펴보는 모습"><h2>${names.join(' · ')}</h2><p>${r.p.sign}　${r.q.sign}　｜　${r.mode.name} 궁합 ${r.score}점</p></div>
  <p class="bookQuote">“${r.scene}”</p>
  <div class="fiveRows">${r.cards.map(c=>`<div><span>${c.name}</span><i><b style="width:${c.score}%"></b></i><strong>${c.score}점</strong><small>${c.direction}</small></div>`).join('')}</div>
  <p class="basis">${a.example||b.example?'가상 예시 · ':''}${showTime&&(!a.known||!b.known)?'시각 미상은 해당 시주를 빼고 풀이했습니다. ':''}화살표는 앞사람이 뒷사람을 돕는 방향입니다. 대화는 연습을 위한 가상 장면입니다. 일간·일지·오행과 십성을 바탕으로 재미로 읽는 풀이입니다.</p>
- <p class="bookPrice">한 쌍 4,900원(부가세 포함) 예정 · 지금은 무료 체험</p>`)}
+ <p class="bookPrice">두 사람에게 드리는 무료 체험</p>`)}
  ${a.example&&b.example?'<div class="tryOwn"><button class="mainbtn" type="button" data-act="newPair">우리 둘의 사주로 무료 체험</button><p>두 사람을 입력하고 궁합 결과에서 사용설명서를 열어 보세요.</p></div>':''}
  ${practice(r,names,m)}
  <nav class="fullIndex" aria-label="사용설명서 차례"><h2>바로 읽기</h2>${chapters.map((c,i)=>`<button type="button" data-leaf="${i}"><small>${number(i+1)}</small>${c.title}</button>`).join('')}<button type="button" data-leaf="10">부록　일주일 약속</button></nav>

@@ -44,17 +44,11 @@ async function count(action,topic){
 }
 function panel(view='',topic='stock'){
  if(!cloud)return '';
- const book=view==='guide',daily=view==='daily_view',survey=book||daily;
- const sent=survey&&counted.has(id(book?'manual_interest':'daily_interest',topic));
- const intro=book?'우리 둘의 사용설명서가 한 쌍에 4,900원(부가세 포함)이라면 구입하시겠어요?':daily?'아침마다 내 운세를 카카오톡으로 받는다면 월 900원에 구독하시겠어요?':'';
- const vote=sent?'<p role="status">의견을 받았어요. 결제나 예약은 없어요.</p>':book?
-  '<div class="voteRow"><button data-act="interest" data-kind="guide">4,900원에 살래요</button><button data-act="interest" data-kind="wait">더 고민할래요</button><button data-act="interest" data-kind="pass">무료로만 볼래요</button></div>':
-  '<div class="voteRow"><button data-act="interest" data-kind="daily">월 900원이면 받을래요</button><button data-act="interest" data-kind="web">무료 웹으로 충분해요</button><button data-act="interest" data-kind="skip">아침 발송은 원하지 않아요</button></div>';
- const info='<span>날짜·화면·유입처별 이용 횟수와 선택한 응답을 최대 90일간 합산해요. 이름이나 사주 정보는 집계하지 않아요. 거절해도 모든 기능을 쓸 수 있어요. <a href="/privacy/" target="_blank" rel="noopener noreferrer">처리방침</a></span>';
+ const info='<span>날짜·화면·유입처별 이용 횟수를 최대 90일간 합산해요. 이름이나 사주 정보는 집계하지 않아요. 거절해도 모든 기능을 쓸 수 있어요. <a href="/privacy/" target="_blank" rel="noopener noreferrer">처리방침</a></span>';
  const state=opted?'<button data-act="statsOff">통계 참여 중 · 중지</button>':declined?'<button data-act="statsShow">선택 통계 안내 보기</button>':
   info+'<div><button data-act="statsOn">새로고침 전까지 동의</button><button data-act="statsOff">참여 안 함</button></div>';
  if(view==='book_open'&&(declined||opted))return '<aside hidden class="trialBox" data-view="book_open"></aside>';
- return '<aside class="trialBox" data-view="'+view+'">'+(survey?'<strong>'+intro+'</strong><span>선택 설문 · 결제와 예약은 없어요.</span>'+(opted?vote:''):'')+
+ return '<aside class="trialBox" data-view="'+view+'">'+
  (opted||declined?'':'<b>선택 사항 · 이용 통계에 참여할까요?</b>')+state+'</aside>';
 }
 function refresh(topic){
@@ -82,27 +76,13 @@ function toggle(value,topic){
  if(visible==='book_open'){count('guide',topic);return}
  if(visible)count(visible,topic);
 }
-async function vote(button,topic){
- if(!opted||button.disabled)return;
- const event={guide:'manual_interest',wait:'manual_wait',pass:'manual_pass',daily:'daily_interest',web:'daily_web',skip:'daily_pass'}[button.dataset.kind];
- if(!event)return;
- const row=button.closest('.trialBox');
- const fields=row?[...row.querySelectorAll('[data-act=interest]')]:[button];
- for(const field of fields)field.disabled=true;
- if(await count(event,topic)){
-   if(row)refresh(topic);else button.textContent='관심 표시 완료 · 결제는 없어요';
- }else{
-   for(const field of fields)field.disabled=false;
-   button.textContent='전송 실패 · 다시 시도';
- }
-}
 function info(){
  return `<div class="launchText"><h3>어디에 남나요?</h3><p>이름과 생년월일시는 기기에서 계산해요. 본인 풀이의 입력은 탭을 닫을 때까지 기억할 수 있어요. 궁합·운세에서 내 생일을 다른 풀이에 쓰도록 선택하면 이 탭에 기억해요. 상대의 입력과 고민은 저장하지 않아요. ‘입력 지우기’로 지울 수 있습니다.</p>
  <h3>공유하기 전에</h3><p>개인·궁합·답장 링크는 가진 사람이 일주와 오행 요약, 선택한 문구와 결과를 읽고 다시 전달할 수 있어요. 생년월일시 원문이 없어도 단서로 추정할 수 있어요. 상대와 먼저 상의하세요. 직접 보낸 링크와 브라우저 기록은 입력을 지워도 남습니다.</p>
  ${groupEnabled?` <p>단톡방 참여 링크에는 선택한 별칭과 각 사람의 사주 요약이 들어가요. 링크로 이어 가는 모임에는 만료·회수 기능이 없어요. 실명과 연락처는 받지 않아요.</p>
  ${cloud?'<p>실시간 모임을 이용하면 임의의 참여 번호, 선택한 별칭과 일주·오행 요약을 Cloudflare의 방 저장소에서 처리해요. 주소를 아는 분은 참여하고 결과를 볼 수 있습니다. 방을 열고 24시간이 지나면 접근이 끝나고 자동 삭제가 진행됩니다. 나가면 내 요약을, 방장이 닫으면 전체를 지워요. 나가기 확인값은 이 브라우저에 최대 24시간 유효하게 보관해요. 탭을 닫아도 같은 브라우저에서 같은 링크를 열면 나갈 수 있어요. <a href="/privacy/">자세한 처리 안내</a></p>':enabled?'<p>함께 모이는 방은 별칭과 사주 요약을 시험 서버 메모리에 최대 24시간 보관해요. 링크가 있는 사람이 읽거나 합류할 수 있어요. 나가면 내 요약을, 방을 닫으면 전체를 지워요. 같은 브라우저에서 쓸 수 있는 나가기 확인값을 최대 24시간 보관합니다.</p>':''}`:(cloud?'<p><a href="/privacy/">자세한 처리 안내</a></p>':'')}
  <h3>외부 연결</h3><p>공개판의 공유창에서 카카오 공유 기능을 불러와요. 전송하려면 직접 받는 분을 선택해야 해요. 사용설명서와 아침 운세는 체험용이에요. 결제와 자동 발송은 없습니다.</p>
- ${enabled?`<h3>선택 사항 · 이번 화면 이용 통계</h3><p>허용한 시점부터 새로고침 전까지 화면·유입 경로·동작과 선택한 설문 응답 건수만 ${cloud?'날짜별로 더합니다.':'시험 서버에서 더합니다.'} 원문 주소, 생년월일, 사주 요약, 대화방이나 개인 식별값은 보내지 않아요. ${cloud?'합계는 최근 90일분만 유지하며 매일 정리해요.':'서버를 끄면 합계도 지워져요.'}</p><label class="ck"><input type="checkbox" id="hsOpt" ${opted?'checked':''}>통계에 참여할게요</label>`:''}</div>`;
+ ${enabled?`<h3>선택 사항 · 이번 화면 이용 통계</h3><p>허용한 시점부터 새로고침 전까지 화면·유입 경로·동작 횟수만 ${cloud?'날짜별로 더합니다.':'시험 서버에서 더합니다.'} 원문 주소, 생년월일, 사주 요약, 대화방이나 개인 식별값은 보내지 않아요. ${cloud?'합계는 최근 90일분만 유지하며 매일 정리해요.':'서버를 끄면 합계도 지워져요.'}</p><label class="ck"><input type="checkbox" id="hsOpt" ${opted?'checked':''}>통계에 참여할게요</label>`:''}</div>`;
 }
 // 각 일간과 오늘 천간의 오행 관계에 맞춘 다섯 주제. 한 묶음 안에서 실천과 질문이 같은 장면을 가리킨다.
 const letters=[
@@ -340,6 +320,7 @@ function morningPage(p,offset,instant=Date.now()){
  </section>
  <details class="luckFold" open><summary>호선생의 아침 편지 · ${ofDate(x.subject,offset)}</summary>
  <p>${x.name}의 아침입니다. ${ofDate(x.intro,offset)}</p>
+ ${root.HS_SEASONS&&Number.isInteger(p.branch)?`<p class="dayConnection"><b>연락과 만남</b>${ofDate(root.HS_SEASONS.dailyLine(p,instant+offset*86400000),offset)}</p>`:''}
  <p><b>작은 실천</b>${ofDate(x.advice,offset)}</p><p><b>한 번 더 살필 일</b>${ofDate(x.caution,offset)}</p><p><b>하루 한 질문</b>${ofDate(x.thought,offset)}</p></details>
  <details class="luckFold"><summary>점수와 행운의 선택은 어떻게 정했나요?</summary>
  <p>한국 시간 자정에 날짜가 바뀌어요. 태어난 날의 기운(${x.name})과 ${x.date.split(' · ')[1]}의 두 글자를 비교하고, 내게 필요한 오행이 있는지 살폈어요. ${x.period?'한국 시간 정오의 '+x.period+' 기준으로 월지와 연간의 오행도 조금씩 반영했어요. ':''}두 날의 음양에 따라 분야별로 1~2점을 조절해요.${x.relation?' 두 날의 지지 관계는 ‘'+x.relation+'’으로 읽었어요.':''}</p>
@@ -347,18 +328,14 @@ function morningPage(p,offset,instant=Date.now()){
  <p>종합운은 여섯 점수의 평균을 반올림한 값이에요. (${x.areas.map(f=>f.score).join(' + ')}) ÷ 6 ≈ ${x.total}점</p>
  <p>점수는 100점 기준으로 호선생이 만든 오락용 해석이에요. 방향과 색, 숫자는 오행에 맞춰 고른 상징이에요. 중요한 결정은 실제 상황을 살펴 내려 주세요.</p></details></section>`;
 }
-function interest(type){
- if(cloud)return panel(type==='guide'?'guide':'daily_view');
- if(!opted)return '';
- return `<button class="shareOutline interest" data-act="interest" data-kind="${type}">${type==='guide'?'한 쌍 4,900원':'월 900원'}이라면 관심 있어요</button>`;
-}
+function interest(type){return cloud?panel(type==='guide'?'guide':'daily_view'):''}
 function morning(p,canChange=false){
  const sample=!!p.example;
  return `<div class="dayUser"><span>${sample?'가상 예시':'내 사주'} · ${root.TJ_CONTENT.DAY_MASTER[p.stem].name.split('(')[0]} 일간</span>
  ${canChange?`<button type="button" data-act="morningBirth">${sample?'내 사주로 보기':'다른 사주로 보기'} <span aria-hidden="true">›</span></button>`:'<small>한국 시간 기준</small>'}</div>
  <div class="tasteTabs dayTabs" role="group" aria-label="날짜 선택">${namesOfDay.map((n,i)=>`<button type="button" data-act="tomorrow" data-offset="${i}" aria-pressed="${!i}">${n}</button>`).join('')}</div>
  <div id="morningBody">${morningPage(p,0)}</div>
- <p class="subtle luckNotice">오락용 무료 풀이 · 월 900원 구독은 준비 중이에요. 결제와 자동 발송은 없어요.</p>${interest('daily')}`;
+ <p class="subtle luckNotice">하루를 돌아보는 무료 풀이예요. 매일 한국 시간 자정에 바뀌어요.</p>${interest('daily')}`;
 }
 function dailyText(x){
  const l=x.lucky;
@@ -367,5 +344,5 @@ function dailyText(x){
    x.areas[x.best].label+' · '+x.areas[x.best].note,x.areas[x.care].label+' · '+x.areas[x.care].note,
    '행운의 선택 · '+l.element+'('+l.ko+') · '+l.direction+' · '+l.color+' · 숫자 '+l.number,l.tip,'하루 한 질문 · '+x.thought,'오락용 풀이입니다.'].join('\n');
 }
-root.HS_LAUNCH=Object.freeze({cloud,entry,groupEnabled,standalone,enabled,toggle,count,info,panel,observe,vote,daily,dailyText,morning,morningPage,fieldNote,interest});
+root.HS_LAUNCH=Object.freeze({cloud,entry,groupEnabled,standalone,enabled,toggle,count,info,panel,observe,daily,dailyText,morning,morningPage,fieldNote,interest});
 })(typeof window!=='undefined'?window:globalThis);
